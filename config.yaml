@@ -1,0 +1,43 @@
+auth:
+  lockout_minutes: 15
+  max_failed_attempts: 5
+database:
+  retention_days: 90
+models:
+- model_code: SW-0546G
+  model_name: Brake Switch Tester
+  description: 4-cavity brake switch test machine (contact / resistance)
+  brake: true
+  variant: A
+plcs:
+- connection_type: Ethernet
+  enabled: false
+  host: 192.168.1.10
+  id: PLC_01
+  name: Main PLC
+  port: 502
+  protocol: TCP
+  timeout: 3.0
+  unit_id: 1
+- baudrate: 9600
+  bytesize: 8
+  enabled: false
+  id: PLC_RTU
+  name: RTU Controller
+  parity: N
+  protocol: RTU
+  serial_port: COM3
+  stopbits: 1
+  timeout: 3.0
+  unit_id: 1
+polling:
+  scan_rate_ms: 100
+polling_time_ms: 100
+printer:
+  ip: 192.168.1.50
+  port: 9100
+  type: zebra_zpl
+response_time_ms: 3000
+scanner:
+  enabled: true
+  type: keyboard_wedge
