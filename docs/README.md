@@ -239,10 +239,21 @@ recipe. Columns exactly as in the reference photo:
   - STRING → `Chars` (2 characters per register, 1–200).
   - `Pts` is auto-computed (1 register for bit/BIN16/SCALED INT, 2 for BIN32/FLOAT).
 - **Access:** `READ ONLY` / `EDITABLE`.
-- Bands: **GLOBAL REGISTERS** (Recipe No Reg, MSG Reg, Result Reg, OK/NG/Production/Target/
-  Batch/Coupler/Cycle counters, illumination & PCB values/status), **PER-CONTACT REGISTERS**
-  (module Header Reg, Navigation Resistance Check, then per state Coil, Mesured Amp/Volt/Res
-  and CHECK REG), and **USER DEFINED ADDRESSES** with `+ ADD ADDRESS` / `✕ REMOVE`.
+- **IMPORT TAG MASTER** (green button next to `+ ADD ADDRESS`) reads the editable
+  `TAG_MASTER.xlsx` (`C:\Users\upend\Documents\Default Project\TAG_MASTER.xlsx`, the file
+  picker opens there) and replaces the whole map with its **YOUR PLC ADDRESS** column:
+  `40001+D` → data register, `8193+M` → coil, `10001+X` → input point (the HMI writes
+  the point number in octal). The map rows are filled by **Tag Name**
+  (`OK_COUNT` → OK Count Reg, `CAV1_ON2OFF_CURRENT` → ON TO OFF Testing Current, …),
+  rows the file does not cover are cleared, and every other addressed tag is appended to
+  **USER DEFINED ADDRESSES** with the file's Data Type / RW / DIV. Input & Output rows
+  (packed IO registers) and PC-only tags without an address are skipped; a summary
+  counts everything. Nothing is stored until **Save**.
+- Bands: **GLOBAL REGISTERS** (Result Reg, OK/NG/Production/Target/Batch/Coupler/Cycle
+  counters, PROCESS ON, Max Travel actual/set, Batch Reset Coil, Resistance Test Current
+  Sel), **PER-CAVITY REGISTERS** (module Header Reg, OK/NG/Coupler counts, Count Reset,
+  Sw Contact input, then the 7 measured rows per direction), and **USER DEFINED
+  ADDRESSES** with `+ ADD ADDRESS` / `✕ REMOVE`.
 - Save confirms: `PLC mapping saved - COMMON for all models (applied to N recipes)`.
 - Note: the live map currently has Result Reg = 200, which collides with the Hazard Module/ON
   CHECK REG = 200 — verify before relying on the result lamp (see Known Limitations).

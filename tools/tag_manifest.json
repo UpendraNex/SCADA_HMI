@@ -1,0 +1,2310 @@
+[
+[
+"Testing (Auto)",
+"CAV1_ON2OFF_CURRENT"
+],
+[
+"Testing (Auto)",
+"CAV1_OFF2ON_CURRENT"
+],
+[
+"Testing (Auto)",
+"CAV1_ON2OFF_MVD"
+],
+[
+"Testing (Auto)",
+"CAV1_OFF2ON_MVD"
+],
+[
+"Testing (Auto)",
+"CAV1_ON2OFF_CONTPT"
+],
+[
+"Testing (Auto)",
+"CAV1_OFF2ON_CONTPT"
+],
+[
+"Testing (Auto)",
+"CAV1_ON2OFF_OPFORCE"
+],
+[
+"Testing (Auto)",
+"CAV1_OFF2ON_OPFORCE"
+],
+[
+"Testing (Auto)",
+"CAV1_TESTVOLT_ON2OFF"
+],
+[
+"Testing (Auto)",
+"CAV1_TESTVOLT_OFF2ON"
+],
+[
+"Testing (Auto)",
+"CAV1_RES_ZERO_ON2OFF"
+],
+[
+"Testing (Auto)",
+"CAV1_RES_ZERO_OFF2ON"
+],
+[
+"Testing (Auto)",
+"CAV1_RES_CONTACT_ON2OFF"
+],
+[
+"Testing (Auto)",
+"CAV1_RES_CONTACT_OFF2ON"
+],
+[
+"Testing (Auto)",
+"CAV1_MAX_TRAVEL"
+],
+[
+"Testing (Auto)",
+"CAV1_HEADER_REG"
+],
+[
+"Testing (Auto)",
+"CAV1_COUNT"
+],
+[
+"Testing (Auto)",
+"CAV1_OK_COUNT"
+],
+[
+"Testing (Auto)",
+"CAV1_NG_COUNT"
+],
+[
+"Testing (Auto)",
+"CAV1_COUNT_RESET"
+],
+[
+"Testing (Auto)",
+"CAV1_INPUT"
+],
+[
+"Testing (Auto)",
+"CAV2_ON2OFF_CURRENT"
+],
+[
+"Testing (Auto)",
+"CAV2_OFF2ON_CURRENT"
+],
+[
+"Testing (Auto)",
+"CAV2_ON2OFF_MVD"
+],
+[
+"Testing (Auto)",
+"CAV2_OFF2ON_MVD"
+],
+[
+"Testing (Auto)",
+"CAV2_ON2OFF_CONTPT"
+],
+[
+"Testing (Auto)",
+"CAV2_OFF2ON_CONTPT"
+],
+[
+"Testing (Auto)",
+"CAV2_ON2OFF_OPFORCE"
+],
+[
+"Testing (Auto)",
+"CAV2_OFF2ON_OPFORCE"
+],
+[
+"Testing (Auto)",
+"CAV2_TESTVOLT_ON2OFF"
+],
+[
+"Testing (Auto)",
+"CAV2_TESTVOLT_OFF2ON"
+],
+[
+"Testing (Auto)",
+"CAV2_RES_ZERO_ON2OFF"
+],
+[
+"Testing (Auto)",
+"CAV2_RES_ZERO_OFF2ON"
+],
+[
+"Testing (Auto)",
+"CAV2_RES_CONTACT_ON2OFF"
+],
+[
+"Testing (Auto)",
+"CAV2_RES_CONTACT_OFF2ON"
+],
+[
+"Testing (Auto)",
+"CAV2_MAX_TRAVEL"
+],
+[
+"Testing (Auto)",
+"CAV2_HEADER_REG"
+],
+[
+"Testing (Auto)",
+"CAV2_COUNT"
+],
+[
+"Testing (Auto)",
+"CAV2_OK_COUNT"
+],
+[
+"Testing (Auto)",
+"CAV2_NG_COUNT"
+],
+[
+"Testing (Auto)",
+"CAV2_COUNT_RESET"
+],
+[
+"Testing (Auto)",
+"CAV2_INPUT"
+],
+[
+"Testing (Auto)",
+"CAV3_ON2OFF_CURRENT"
+],
+[
+"Testing (Auto)",
+"CAV3_OFF2ON_CURRENT"
+],
+[
+"Testing (Auto)",
+"CAV3_ON2OFF_MVD"
+],
+[
+"Testing (Auto)",
+"CAV3_OFF2ON_MVD"
+],
+[
+"Testing (Auto)",
+"CAV3_ON2OFF_CONTPT"
+],
+[
+"Testing (Auto)",
+"CAV3_OFF2ON_CONTPT"
+],
+[
+"Testing (Auto)",
+"CAV3_ON2OFF_OPFORCE"
+],
+[
+"Testing (Auto)",
+"CAV3_OFF2ON_OPFORCE"
+],
+[
+"Testing (Auto)",
+"CAV3_TESTVOLT_ON2OFF"
+],
+[
+"Testing (Auto)",
+"CAV3_TESTVOLT_OFF2ON"
+],
+[
+"Testing (Auto)",
+"CAV3_RES_ZERO_ON2OFF"
+],
+[
+"Testing (Auto)",
+"CAV3_RES_ZERO_OFF2ON"
+],
+[
+"Testing (Auto)",
+"CAV3_RES_CONTACT_ON2OFF"
+],
+[
+"Testing (Auto)",
+"CAV3_RES_CONTACT_OFF2ON"
+],
+[
+"Testing (Auto)",
+"CAV3_MAX_TRAVEL"
+],
+[
+"Testing (Auto)",
+"CAV3_HEADER_REG"
+],
+[
+"Testing (Auto)",
+"CAV3_COUNT"
+],
+[
+"Testing (Auto)",
+"CAV3_OK_COUNT"
+],
+[
+"Testing (Auto)",
+"CAV3_NG_COUNT"
+],
+[
+"Testing (Auto)",
+"CAV3_COUNT_RESET"
+],
+[
+"Testing (Auto)",
+"CAV3_INPUT"
+],
+[
+"Testing (Auto)",
+"CAV4_ON2OFF_CURRENT"
+],
+[
+"Testing (Auto)",
+"CAV4_OFF2ON_CURRENT"
+],
+[
+"Testing (Auto)",
+"CAV4_ON2OFF_MVD"
+],
+[
+"Testing (Auto)",
+"CAV4_OFF2ON_MVD"
+],
+[
+"Testing (Auto)",
+"CAV4_ON2OFF_CONTPT"
+],
+[
+"Testing (Auto)",
+"CAV4_OFF2ON_CONTPT"
+],
+[
+"Testing (Auto)",
+"CAV4_ON2OFF_OPFORCE"
+],
+[
+"Testing (Auto)",
+"CAV4_OFF2ON_OPFORCE"
+],
+[
+"Testing (Auto)",
+"CAV4_TESTVOLT_ON2OFF"
+],
+[
+"Testing (Auto)",
+"CAV4_TESTVOLT_OFF2ON"
+],
+[
+"Testing (Auto)",
+"CAV4_RES_ZERO_ON2OFF"
+],
+[
+"Testing (Auto)",
+"CAV4_RES_ZERO_OFF2ON"
+],
+[
+"Testing (Auto)",
+"CAV4_RES_CONTACT_ON2OFF"
+],
+[
+"Testing (Auto)",
+"CAV4_RES_CONTACT_OFF2ON"
+],
+[
+"Testing (Auto)",
+"CAV4_MAX_TRAVEL"
+],
+[
+"Testing (Auto)",
+"CAV4_HEADER_REG"
+],
+[
+"Testing (Auto)",
+"CAV4_COUNT"
+],
+[
+"Testing (Auto)",
+"CAV4_OK_COUNT"
+],
+[
+"Testing (Auto)",
+"CAV4_NG_COUNT"
+],
+[
+"Testing (Auto)",
+"CAV4_COUNT_RESET"
+],
+[
+"Testing (Auto)",
+"CAV4_INPUT"
+],
+[
+"Testing (Auto)",
+"AUTO_MAX_TRAVEL"
+],
+[
+"Testing (Auto)",
+"AUTO_CYCLE_TIME"
+],
+[
+"Testing (Auto)",
+"BATCH_COUNT"
+],
+[
+"Testing (Auto)",
+"PROD_COUNT"
+],
+[
+"Testing (Auto)",
+"OK_COUNT"
+],
+[
+"Testing (Auto)",
+"NG_COUNT"
+],
+[
+"Testing (Auto)",
+"COUPLER_COUNT"
+],
+[
+"Testing (Auto)",
+"TARGET"
+],
+[
+"Testing (Auto)",
+"RST_BATCH"
+],
+[
+"Testing (Auto)",
+"RST_OK"
+],
+[
+"Testing (Auto)",
+"RST_NG"
+],
+[
+"Testing (Auto)",
+"PROCESS_ON"
+],
+[
+"Testing (Auto)",
+"RESULT"
+],
+[
+"Testing (Auto)",
+"SM400_FLG"
+],
+[
+"Manual",
+"CAV1_TARGET_POS"
+],
+[
+"Manual",
+"CAV1_AUTO_SPEED"
+],
+[
+"Manual",
+"CAV1_POS_MOD"
+],
+[
+"Manual",
+"CAV1_ACTUAL_POS"
+],
+[
+"Manual",
+"CAV1_LVDT_POS"
+],
+[
+"Manual",
+"CAV1_SUPPLY"
+],
+[
+"Manual",
+"CAV1_TEST_CURRENT"
+],
+[
+"Manual",
+"CAV1_OP_FORCE"
+],
+[
+"Manual",
+"CAV1_INPUT"
+],
+[
+"Manual",
+"SERVO1_HOME"
+],
+[
+"Manual",
+"CAV2_TARGET_POS"
+],
+[
+"Manual",
+"CAV2_AUTO_SPEED"
+],
+[
+"Manual",
+"CAV2_POS_MOD"
+],
+[
+"Manual",
+"CAV2_ACTUAL_POS"
+],
+[
+"Manual",
+"CAV2_LVDT_POS"
+],
+[
+"Manual",
+"CAV2_SUPPLY"
+],
+[
+"Manual",
+"CAV2_TEST_CURRENT"
+],
+[
+"Manual",
+"CAV2_OP_FORCE"
+],
+[
+"Manual",
+"CAV2_INPUT"
+],
+[
+"Manual",
+"SERVO2_HOME"
+],
+[
+"Manual",
+"CAV3_TARGET_POS"
+],
+[
+"Manual",
+"CAV3_AUTO_SPEED"
+],
+[
+"Manual",
+"CAV3_POS_MOD"
+],
+[
+"Manual",
+"CAV3_ACTUAL_POS"
+],
+[
+"Manual",
+"CAV3_LVDT_POS"
+],
+[
+"Manual",
+"CAV3_SUPPLY"
+],
+[
+"Manual",
+"CAV3_TEST_CURRENT"
+],
+[
+"Manual",
+"CAV3_OP_FORCE"
+],
+[
+"Manual",
+"CAV3_INPUT"
+],
+[
+"Manual",
+"SERVO3_HOME"
+],
+[
+"Manual",
+"CAV4_TARGET_POS"
+],
+[
+"Manual",
+"CAV4_AUTO_SPEED"
+],
+[
+"Manual",
+"CAV4_POS_MOD"
+],
+[
+"Manual",
+"CAV4_ACTUAL_POS"
+],
+[
+"Manual",
+"CAV4_LVDT_POS"
+],
+[
+"Manual",
+"CAV4_SUPPLY"
+],
+[
+"Manual",
+"CAV4_TEST_CURRENT"
+],
+[
+"Manual",
+"CAV4_OP_FORCE"
+],
+[
+"Manual",
+"CAV4_INPUT"
+],
+[
+"Manual",
+"SERVO4_HOME"
+],
+[
+"Servo Setting",
+"SERVO1_JOG_SPEED"
+],
+[
+"Servo Setting",
+"SERVO1_ACCEL"
+],
+[
+"Servo Setting",
+"SERVO1_DECEL"
+],
+[
+"Servo Setting",
+"SERVO1_ACTUAL_SPEED"
+],
+[
+"Servo Setting",
+"SERVO1_SERVO_ON"
+],
+[
+"Servo Setting",
+"SERVO1_TEACH0"
+],
+[
+"Servo Setting",
+"SERVO1_F_DN"
+],
+[
+"Servo Setting",
+"SERVO1_R_UP"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO1_RESET"
+],
+[
+"Servo Setting",
+"SERVO1_HOME_SR"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO1_READY"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO1_BUSY"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO1_HALT"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO1_ALARM_CODE"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO1_ALARM"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO1_WARNING"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO1_COM"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO1_STOP"
+],
+[
+"Servo Setting",
+"SERVO1_HOME_MODE_ENABLE"
+],
+[
+"Servo Setting",
+"SERVO2_JOG_SPEED"
+],
+[
+"Servo Setting",
+"SERVO2_ACCEL"
+],
+[
+"Servo Setting",
+"SERVO2_DECEL"
+],
+[
+"Servo Setting",
+"SERVO2_ACTUAL_SPEED"
+],
+[
+"Servo Setting",
+"SERVO2_SERVO_ON"
+],
+[
+"Servo Setting",
+"SERVO2_TEACH0"
+],
+[
+"Servo Setting",
+"SERVO2_F_DN"
+],
+[
+"Servo Setting",
+"SERVO2_R_UP"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO2_RESET"
+],
+[
+"Servo Setting",
+"SERVO2_HOME_SR"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO2_READY"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO2_BUSY"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO2_HALT"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO2_ALARM_CODE"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO2_ALARM"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO2_WARNING"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO2_COM"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO2_STOP"
+],
+[
+"Servo Setting",
+"SERVO2_HOME_MODE_ENABLE"
+],
+[
+"Servo Setting",
+"SERVO3_JOG_SPEED"
+],
+[
+"Servo Setting",
+"SERVO3_ACCEL"
+],
+[
+"Servo Setting",
+"SERVO3_DECEL"
+],
+[
+"Servo Setting",
+"SERVO3_ACTUAL_SPEED"
+],
+[
+"Servo Setting",
+"SERVO3_SERVO_ON"
+],
+[
+"Servo Setting",
+"SERVO3_TEACH0"
+],
+[
+"Servo Setting",
+"SERVO3_F_DN"
+],
+[
+"Servo Setting",
+"SERVO3_R_UP"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO3_RESET"
+],
+[
+"Servo Setting",
+"SERVO3_HOME_SR"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO3_READY"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO3_BUSY"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO3_HALT"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO3_ALARM_CODE"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO3_ALARM"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO3_WARNING"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO3_COM"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO3_STOP"
+],
+[
+"Servo Setting",
+"SERVO3_HOME_MODE_ENABLE"
+],
+[
+"Servo Setting",
+"SERVO4_JOG_SPEED"
+],
+[
+"Servo Setting",
+"SERVO4_ACCEL"
+],
+[
+"Servo Setting",
+"SERVO4_DECEL"
+],
+[
+"Servo Setting",
+"SERVO4_ACTUAL_SPEED"
+],
+[
+"Servo Setting",
+"SERVO4_SERVO_ON"
+],
+[
+"Servo Setting",
+"SERVO4_TEACH0"
+],
+[
+"Servo Setting",
+"SERVO4_F_DN"
+],
+[
+"Servo Setting",
+"SERVO4_R_UP"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO4_RESET"
+],
+[
+"Servo Setting",
+"SERVO4_HOME_SR"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO4_READY"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO4_BUSY"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO4_HALT"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO4_ALARM_CODE"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO4_ALARM"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO4_WARNING"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO4_COM"
+],
+[
+"Servo Setting, Servo Status",
+"SERVO4_STOP"
+],
+[
+"Servo Setting",
+"SERVO4_HOME_MODE_ENABLE"
+],
+[
+"Settings - Limits",
+"LIM_ON2OFF_CURRENT_MIN"
+],
+[
+"Settings - Limits",
+"LIM_ON2OFF_CURRENT_MAX"
+],
+[
+"Settings - Limits",
+"LIM_ON2OFF_MVD_MIN"
+],
+[
+"Settings - Limits",
+"LIM_ON2OFF_MVD_MAX"
+],
+[
+"Settings - Limits",
+"LIM_ON2OFF_CONTPT_MIN"
+],
+[
+"Settings - Limits",
+"LIM_ON2OFF_CONTPT_MAX"
+],
+[
+"Settings - Limits",
+"LIM_ON2OFF_OPFORCE_MIN"
+],
+[
+"Settings - Limits",
+"LIM_ON2OFF_OPFORCE_MAX"
+],
+[
+"Settings - Limits",
+"LIM_ON2OFF_TESTVOLT_MIN"
+],
+[
+"Settings - Limits",
+"LIM_ON2OFF_TESTVOLT_MAX"
+],
+[
+"Settings - Limits",
+"LIM_ON2OFF_RES_ZERO_MIN"
+],
+[
+"Settings - Limits",
+"LIM_ON2OFF_RES_ZERO_MAX"
+],
+[
+"Settings - Limits",
+"LIM_ON2OFF_RES_CONTACT_MIN"
+],
+[
+"Settings - Limits",
+"LIM_ON2OFF_RES_CONTACT_MAX"
+],
+[
+"Settings - Limits",
+"LIM_ON2OFF_MAXTRAVEL_MIN"
+],
+[
+"Settings - Limits",
+"LIM_ON2OFF_MAXTRAVEL_MAX"
+],
+[
+"Settings - Limits",
+"LIM_OFF2ON_CURRENT_MIN"
+],
+[
+"Settings - Limits",
+"LIM_OFF2ON_CURRENT_MAX"
+],
+[
+"Settings - Limits",
+"LIM_OFF2ON_MVD_MIN"
+],
+[
+"Settings - Limits",
+"LIM_OFF2ON_MVD_MAX"
+],
+[
+"Settings - Limits",
+"LIM_OFF2ON_CONTPT_MIN"
+],
+[
+"Settings - Limits",
+"LIM_OFF2ON_CONTPT_MAX"
+],
+[
+"Settings - Limits",
+"LIM_OFF2ON_OPFORCE_MIN"
+],
+[
+"Settings - Limits",
+"LIM_OFF2ON_OPFORCE_MAX"
+],
+[
+"Settings - Limits",
+"LIM_OFF2ON_TESTVOLT_MIN"
+],
+[
+"Settings - Limits",
+"LIM_OFF2ON_TESTVOLT_MAX"
+],
+[
+"Settings - Limits",
+"LIM_OFF2ON_RES_ZERO_MIN"
+],
+[
+"Settings - Limits",
+"LIM_OFF2ON_RES_ZERO_MAX"
+],
+[
+"Settings - Limits",
+"LIM_OFF2ON_RES_CONTACT_MIN"
+],
+[
+"Settings - Limits",
+"LIM_OFF2ON_RES_CONTACT_MAX"
+],
+[
+"Settings - Limits",
+"LIM_OFF2ON_MAXTRAVEL_MIN"
+],
+[
+"Settings - Limits",
+"LIM_OFF2ON_MAXTRAVEL_MAX"
+],
+[
+"Settings - Limits",
+"RES_TEST_CURRENT"
+],
+[
+"Settings - Offsets",
+"CAV1_ON2OFF_CURRENT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV1_OFF2ON_CURRENT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV1_ON2OFF_MVD_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV1_OFF2ON_MVD_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV1_ON2OFF_CONTPT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV1_OFF2ON_CONTPT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV1_ON2OFF_OPFORCE_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV1_OFF2ON_OPFORCE_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV1_ON2OFF_TESTVOLT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV1_ON2OFF_RES_ZERO_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV1_ON2OFF_RES_CONTACT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV1_ON2OFF_MAXTRAVEL_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV1_OFF2ON_TESTVOLT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV1_OFF2ON_RES_ZERO_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV1_OFF2ON_RES_CONTACT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV1_OFF2ON_MAXTRAVEL_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV2_ON2OFF_CURRENT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV2_OFF2ON_CURRENT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV2_ON2OFF_MVD_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV2_OFF2ON_MVD_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV2_ON2OFF_CONTPT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV2_OFF2ON_CONTPT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV2_ON2OFF_OPFORCE_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV2_OFF2ON_OPFORCE_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV2_ON2OFF_TESTVOLT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV2_ON2OFF_RES_ZERO_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV2_ON2OFF_RES_CONTACT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV2_ON2OFF_MAXTRAVEL_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV2_OFF2ON_TESTVOLT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV2_OFF2ON_RES_ZERO_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV2_OFF2ON_RES_CONTACT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV2_OFF2ON_MAXTRAVEL_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV3_ON2OFF_CURRENT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV3_OFF2ON_CURRENT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV3_ON2OFF_MVD_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV3_OFF2ON_MVD_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV3_ON2OFF_CONTPT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV3_OFF2ON_CONTPT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV3_ON2OFF_OPFORCE_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV3_OFF2ON_OPFORCE_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV3_ON2OFF_TESTVOLT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV3_ON2OFF_RES_ZERO_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV3_ON2OFF_RES_CONTACT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV3_ON2OFF_MAXTRAVEL_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV3_OFF2ON_TESTVOLT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV3_OFF2ON_RES_ZERO_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV3_OFF2ON_RES_CONTACT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV3_OFF2ON_MAXTRAVEL_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV4_ON2OFF_CURRENT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV4_OFF2ON_CURRENT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV4_ON2OFF_MVD_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV4_OFF2ON_MVD_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV4_ON2OFF_CONTPT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV4_OFF2ON_CONTPT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV4_ON2OFF_OPFORCE_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV4_OFF2ON_OPFORCE_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV4_ON2OFF_TESTVOLT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV4_ON2OFF_RES_ZERO_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV4_ON2OFF_RES_CONTACT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV4_ON2OFF_MAXTRAVEL_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV4_OFF2ON_TESTVOLT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV4_OFF2ON_RES_ZERO_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV4_OFF2ON_RES_CONTACT_OFFSET"
+],
+[
+"Settings - Offsets",
+"CAV4_OFF2ON_MAXTRAVEL_OFFSET"
+],
+[
+"Settings - Bypass",
+"CAV_BYPASS_CAV1"
+],
+[
+"Settings - Bypass",
+"PID_BYPASS_CAV1"
+],
+[
+"Settings - Bypass",
+"CAV_BYPASS_CAV2"
+],
+[
+"Settings - Bypass",
+"PID_BYPASS_CAV2"
+],
+[
+"Settings - Bypass",
+"CAV_BYPASS_CAV3"
+],
+[
+"Settings - Bypass",
+"PID_BYPASS_CAV3"
+],
+[
+"Settings - Bypass",
+"CAV_BYPASS_CAV4"
+],
+[
+"Settings - Bypass",
+"PID_BYPASS_CAV4"
+],
+[
+"Settings - Bypass",
+"AIR_PRESSURE_BYPASS"
+],
+[
+"Settings - Bypass",
+"PRINTER_BYPASS"
+],
+[
+"Settings - Bypass",
+"SCANNER_BYPASS"
+],
+[
+"Settings - General",
+"HOME_POS"
+],
+[
+"Settings - General",
+"HOME_SPEED"
+],
+[
+"Settings - General",
+"MAX_POS"
+],
+[
+"Settings - General",
+"TEST_SPEED"
+],
+[
+"Settings - General",
+"FORCE_CHK_POS"
+],
+[
+"Settings - General",
+"BATCH_TIME"
+],
+[
+"Settings - General",
+"MAX_TRAVEL_SET"
+],
+[
+"Settings - General",
+"BATCH_SET"
+],
+[
+"Settings - General",
+"RST_BATCH_SET"
+],
+[
+"Settings - General",
+"RST_CAV1_COUNT"
+],
+[
+"Settings - General",
+"RST_CAV2_COUNT"
+],
+[
+"Settings - General",
+"RST_CAV3_COUNT"
+],
+[
+"Settings - General",
+"RST_CAV4_COUNT"
+],
+[
+"Settings - General",
+"TEST_VOLTAGE"
+],
+[
+"Load Cell",
+"LOADCELL1_DISPLAY"
+],
+[
+"Load Cell",
+"LOADCELL1_ONLINE"
+],
+[
+"Load Cell",
+"LOADCELL1_CHANGE"
+],
+[
+"Load Cell",
+"LOADCELL1_SET"
+],
+[
+"Load Cell",
+"LOADCELL2_DISPLAY"
+],
+[
+"Load Cell",
+"LOADCELL2_ONLINE"
+],
+[
+"Load Cell",
+"LOADCELL2_CHANGE"
+],
+[
+"Load Cell",
+"LOADCELL2_SET"
+],
+[
+"Load Cell",
+"LOADCELL3_DISPLAY"
+],
+[
+"Load Cell",
+"LOADCELL3_ONLINE"
+],
+[
+"Load Cell",
+"LOADCELL3_CHANGE"
+],
+[
+"Load Cell",
+"LOADCELL3_SET"
+],
+[
+"Load Cell",
+"LOADCELL4_DISPLAY"
+],
+[
+"Load Cell",
+"LOADCELL4_ONLINE"
+],
+[
+"Load Cell",
+"LOADCELL4_CHANGE"
+],
+[
+"Load Cell",
+"LOADCELL4_SET"
+],
+[
+"Load Cell",
+"LOADCELL5_DISPLAY"
+],
+[
+"Load Cell",
+"LOADCELL5_ONLINE"
+],
+[
+"Load Cell",
+"LOADCELL5_CHANGE"
+],
+[
+"Load Cell",
+"LOADCELL5_SET"
+],
+[
+"Settings - Counters",
+"PROD_COUNT"
+],
+[
+"Settings - Counters",
+"BATCH_COUNT"
+],
+[
+"Settings - Counters",
+"BATCH_PRESET"
+],
+[
+"Settings - Counters",
+"RST_BATCH"
+],
+[
+"Settings - Counters",
+"CAV1_COUNT"
+],
+[
+"Settings - Counters",
+"CAV2_COUNT"
+],
+[
+"Settings - Counters",
+"CAV3_COUNT"
+],
+[
+"Settings - Counters",
+"CAV4_COUNT"
+],
+[
+"Settings - Counters",
+"COUPLER_1_PRESET"
+],
+[
+"Settings - Counters",
+"COUPLER_2_PRESET"
+],
+[
+"Settings - Counters",
+"COUPLER_3_PRESET"
+],
+[
+"Settings - Counters",
+"COUPLER_4_PRESET"
+],
+[
+"Settings - Counters",
+"CAV1_COUNT_RESET"
+],
+[
+"Settings - Counters",
+"CAV2_COUNT_RESET"
+],
+[
+"Settings - Counters",
+"CAV3_COUNT_RESET"
+],
+[
+"Settings - Counters",
+"CAV4_COUNT_RESET"
+],
+[
+"Settings - Counters",
+"CAV1_OK_COUNT"
+],
+[
+"Settings - Counters",
+"CAV2_OK_COUNT"
+],
+[
+"Settings - Counters",
+"CAV3_OK_COUNT"
+],
+[
+"Settings - Counters",
+"CAV4_OK_COUNT"
+],
+[
+"Settings - Counters",
+"CAV1_NG_COUNT"
+],
+[
+"Settings - Counters",
+"CAV2_NG_COUNT"
+],
+[
+"Settings - Counters",
+"CAV3_NG_COUNT"
+],
+[
+"Settings - Counters",
+"CAV4_NG_COUNT"
+],
+[
+"Settings - Counters",
+"TARGET"
+],
+[
+"Settings - Counters",
+"LINE_SPEED"
+],
+[
+"Settings - Counters",
+"OK_COUNT"
+],
+[
+"Settings - Counters",
+"RST_OK"
+],
+[
+"Settings - Counters",
+"NG_COUNT"
+],
+[
+"Settings - Counters",
+"RST_NG"
+],
+[
+"Settings - Counters",
+"COUPLER_COUNT"
+],
+[
+"Settings - Counters",
+"AUTO_CYCLE_TIME"
+],
+[
+"Recipe (PC)",
+"MODEL_CODE"
+],
+[
+"Recipe (PC)",
+"MODEL_NAME"
+],
+[
+"Recipe (PC)",
+"MODEL_NO"
+],
+[
+"Recipe (PC)",
+"DESCRIPTION"
+],
+[
+"Recipe (PC)",
+"BARCODE_TYPE"
+],
+[
+"Recipe (PC)",
+"IMAGE_PATH"
+],
+[
+"Recipe (PC)",
+"SWITCH_TYPE"
+],
+[
+"Recipe (PC)",
+"OFF_TO_ON_ENABLED"
+],
+[
+"Recipe (PC)",
+"RES_TEST_CURRENT"
+],
+[
+"Recipe (PC)",
+"RECIPE_NO"
+],
+[
+"Recipe (PC)",
+"CAVITY1_MODULE_NAME"
+],
+[
+"Recipe (PC)",
+"CAVITY1_ON2OFF_STATE_NAME"
+],
+[
+"Recipe (PC)",
+"CAVITY1_OFF2ON_STATE_NAME"
+],
+[
+"Recipe (PC)",
+"CAVITY2_MODULE_NAME"
+],
+[
+"Recipe (PC)",
+"CAVITY2_ON2OFF_STATE_NAME"
+],
+[
+"Recipe (PC)",
+"CAVITY2_OFF2ON_STATE_NAME"
+],
+[
+"Recipe (PC)",
+"CAVITY3_MODULE_NAME"
+],
+[
+"Recipe (PC)",
+"CAVITY3_ON2OFF_STATE_NAME"
+],
+[
+"Recipe (PC)",
+"CAVITY3_OFF2ON_STATE_NAME"
+],
+[
+"Recipe (PC)",
+"CAVITY4_MODULE_NAME"
+],
+[
+"Recipe (PC)",
+"CAVITY4_ON2OFF_STATE_NAME"
+],
+[
+"Recipe (PC)",
+"CAVITY4_OFF2ON_STATE_NAME"
+],
+[
+"Recipe (PC)",
+"RECIPE_COUNTER_BATCH_PRESET"
+],
+[
+"Recipe (PC)",
+"RECIPE_COUNTER_COUPLER_PRESET"
+],
+[
+"Recipe (PC)",
+"RECIPE_COUNTER_TARGET"
+],
+[
+"Recipe (PC)",
+"RECIPE_COUNTER_LINE_SPEED"
+],
+[
+"Recipe (PC)",
+"RECIPE_GLOBAL_HOME_POS"
+],
+[
+"Recipe (PC)",
+"RECIPE_GLOBAL_HOME_SPEED"
+],
+[
+"Recipe (PC)",
+"RECIPE_GLOBAL_MAX_POS"
+],
+[
+"Recipe (PC)",
+"RECIPE_GLOBAL_TEST_SPEED"
+],
+[
+"Recipe (PC)",
+"RECIPE_GLOBAL_FORCE_CHK_POS"
+],
+[
+"Recipe (PC)",
+"RECIPE_GLOBAL_BATCH_TIME"
+],
+[
+"Recipe (PC)",
+"RECIPE_GLOBAL_MAX_TRAVEL_SET"
+],
+[
+"Recipe (PC)",
+"RECIPE_GLOBAL_BATCH_SET"
+],
+[
+"Recipe (PC)",
+"RECIPE_GLOBAL_TEST_VOLTAGE"
+],
+[
+"Recipe (PC)",
+"RECIPE_GLOBAL_LC1_DISPLAY"
+],
+[
+"Recipe (PC)",
+"RECIPE_GLOBAL_LC2_DISPLAY"
+],
+[
+"Recipe (PC)",
+"RECIPE_GLOBAL_LC3_DISPLAY"
+],
+[
+"Recipe (PC)",
+"RECIPE_GLOBAL_LC4_DISPLAY"
+],
+[
+"Recipe (PC)",
+"RECIPE_GLOBAL_LC5_DISPLAY"
+],
+[
+"Recipe (PC)",
+"RECIPE_GLOBAL_LC1_CHANGE"
+],
+[
+"Recipe (PC)",
+"RECIPE_GLOBAL_LC2_CHANGE"
+],
+[
+"Recipe (PC)",
+"RECIPE_GLOBAL_LC3_CHANGE"
+],
+[
+"Recipe (PC)",
+"RECIPE_GLOBAL_LC4_CHANGE"
+],
+[
+"Recipe (PC)",
+"RECIPE_GLOBAL_LC5_CHANGE"
+],
+[
+"Settings - Recipe",
+"PRINTER_QR_PART"
+],
+[
+"Settings - Recipe",
+"PRINTER_OUT_PART"
+],
+[
+"Settings - Recipe",
+"PRINTER_INDEX_REV"
+],
+[
+"Settings - Recipe",
+"PRINTER_SUPPLIER"
+],
+[
+"Settings - Recipe",
+"PRINTER_BAL_PART"
+],
+[
+"Input & Output",
+"IO_X_PACKED_0"
+],
+[
+"Input & Output",
+"IO_X_PACKED_1"
+],
+[
+"Input & Output",
+"IO_X_PACKED_2"
+],
+[
+"Input & Output",
+"IO_X_PACKED_3"
+],
+[
+"Input & Output",
+"IO_X_PACKED_4"
+],
+[
+"Input & Output",
+"X0"
+],
+[
+"Input & Output",
+"X1"
+],
+[
+"Input & Output",
+"X2"
+],
+[
+"Input & Output",
+"X3"
+],
+[
+"Input & Output",
+"X4"
+],
+[
+"Input & Output",
+"X5"
+],
+[
+"Input & Output",
+"X6"
+],
+[
+"Input & Output",
+"X7"
+],
+[
+"Input & Output",
+"X10"
+],
+[
+"Input & Output",
+"X11"
+],
+[
+"Input & Output",
+"X12"
+],
+[
+"Input & Output",
+"X13"
+],
+[
+"Input & Output",
+"X14"
+],
+[
+"Input & Output",
+"X15"
+],
+[
+"Input & Output",
+"X16"
+],
+[
+"Input & Output",
+"X17"
+],
+[
+"Input & Output",
+"X20"
+],
+[
+"Input & Output",
+"X21"
+],
+[
+"Input & Output",
+"X22"
+],
+[
+"Input & Output",
+"X23"
+],
+[
+"Input & Output",
+"X24"
+],
+[
+"Input & Output",
+"X25"
+],
+[
+"Input & Output",
+"X26"
+],
+[
+"Input & Output",
+"X27"
+],
+[
+"Input & Output",
+"X30"
+],
+[
+"Input & Output",
+"X31"
+],
+[
+"Input & Output",
+"X32"
+],
+[
+"Input & Output",
+"X33"
+],
+[
+"Input & Output",
+"X34"
+],
+[
+"Input & Output",
+"X35"
+],
+[
+"Input & Output",
+"X36"
+],
+[
+"Input & Output",
+"X37"
+],
+[
+"Input & Output",
+"X40"
+],
+[
+"Input & Output",
+"X41"
+],
+[
+"Input & Output",
+"X42"
+],
+[
+"Input & Output",
+"X43"
+],
+[
+"Input & Output",
+"X44"
+],
+[
+"Input & Output",
+"X45"
+],
+[
+"Input & Output",
+"X46"
+],
+[
+"Input & Output",
+"X47"
+],
+[
+"Input & Output",
+"X50"
+],
+[
+"Input & Output",
+"X51"
+],
+[
+"Input & Output",
+"X52"
+],
+[
+"Input & Output",
+"X53"
+],
+[
+"Input & Output",
+"X54"
+],
+[
+"Input & Output",
+"X55"
+],
+[
+"Input & Output",
+"X56"
+],
+[
+"Input & Output",
+"X57"
+],
+[
+"Input & Output",
+"X60"
+],
+[
+"Input & Output",
+"X61"
+],
+[
+"Input & Output",
+"X62"
+],
+[
+"Input & Output",
+"X63"
+],
+[
+"Input & Output",
+"X64"
+],
+[
+"Input & Output",
+"X65"
+],
+[
+"Input & Output",
+"X66"
+],
+[
+"Input & Output",
+"X67"
+],
+[
+"Input & Output",
+"X70"
+],
+[
+"Input & Output",
+"X71"
+],
+[
+"Input & Output",
+"X72"
+],
+[
+"Input & Output",
+"X73"
+],
+[
+"Input & Output",
+"X74"
+],
+[
+"Input & Output",
+"X75"
+],
+[
+"Input & Output",
+"X76"
+],
+[
+"Input & Output",
+"X77"
+],
+[
+"Input & Output",
+"IO_Y_PACKED_0"
+],
+[
+"Input & Output",
+"IO_Y_PACKED_1"
+],
+[
+"Input & Output",
+"IO_Y_PACKED_2"
+],
+[
+"Input & Output",
+"IO_Y_PACKED_3"
+],
+[
+"Input & Output",
+"IO_Y_PACKED_4"
+],
+[
+"Input & Output",
+"Y0"
+],
+[
+"Input & Output",
+"Y1"
+],
+[
+"Input & Output",
+"Y2"
+],
+[
+"Input & Output",
+"Y3"
+],
+[
+"Input & Output",
+"Y4"
+],
+[
+"Input & Output",
+"Y5"
+],
+[
+"Input & Output",
+"Y6"
+],
+[
+"Input & Output",
+"Y7"
+],
+[
+"Input & Output",
+"Y10"
+],
+[
+"Input & Output",
+"Y11"
+],
+[
+"Input & Output",
+"Y12"
+],
+[
+"Input & Output",
+"Y13"
+],
+[
+"Input & Output",
+"Y14"
+],
+[
+"Input & Output",
+"Y15"
+],
+[
+"Input & Output",
+"Y16"
+],
+[
+"Input & Output",
+"Y17"
+],
+[
+"Input & Output",
+"Y20"
+],
+[
+"Input & Output",
+"Y21"
+],
+[
+"Input & Output",
+"Y22"
+],
+[
+"Input & Output",
+"Y23"
+],
+[
+"Input & Output",
+"Y24"
+],
+[
+"Input & Output",
+"Y25"
+],
+[
+"Input & Output",
+"Y26"
+],
+[
+"Input & Output",
+"Y27"
+],
+[
+"Input & Output",
+"Y30"
+],
+[
+"Input & Output",
+"Y31"
+],
+[
+"Input & Output",
+"Y32"
+],
+[
+"Input & Output",
+"Y33"
+],
+[
+"Input & Output",
+"Y34"
+],
+[
+"Input & Output",
+"Y35"
+],
+[
+"Input & Output",
+"Y36"
+],
+[
+"Input & Output",
+"Y37"
+],
+[
+"Input & Output",
+"Y40"
+],
+[
+"Input & Output",
+"Y41"
+],
+[
+"Input & Output",
+"Y42"
+],
+[
+"Input & Output",
+"Y43"
+],
+[
+"Input & Output",
+"Y44"
+],
+[
+"Input & Output",
+"Y45"
+],
+[
+"Input & Output",
+"Y46"
+],
+[
+"Input & Output",
+"Y47"
+],
+[
+"Input & Output",
+"Y50"
+],
+[
+"Input & Output",
+"Y51"
+],
+[
+"Input & Output",
+"Y52"
+],
+[
+"Input & Output",
+"Y53"
+],
+[
+"Input & Output",
+"Y54"
+],
+[
+"Input & Output",
+"Y55"
+],
+[
+"Input & Output",
+"Y56"
+],
+[
+"Input & Output",
+"Y57"
+],
+[
+"Input & Output",
+"Y60"
+],
+[
+"Input & Output",
+"Y61"
+],
+[
+"Input & Output",
+"Y62"
+],
+[
+"Input & Output",
+"Y63"
+],
+[
+"Input & Output",
+"Y64"
+],
+[
+"Input & Output",
+"Y65"
+],
+[
+"Input & Output",
+"Y66"
+],
+[
+"Input & Output",
+"Y67"
+],
+[
+"Input & Output",
+"Y70"
+],
+[
+"Input & Output",
+"Y71"
+],
+[
+"Input & Output",
+"Y72"
+],
+[
+"Input & Output",
+"Y73"
+],
+[
+"Input & Output",
+"Y74"
+],
+[
+"Input & Output",
+"Y75"
+],
+[
+"Input & Output",
+"Y76"
+],
+[
+"Input & Output",
+"Y77"
+],
+[
+"Comments",
+"COMMENT"
+]
+]

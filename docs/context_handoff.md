@@ -112,8 +112,8 @@ process path if stale.
   limits strip, Resistance Check).
 - Nav single-column round: seed + migration (all 10 recipes
   `['OFF','UP','DOWN','LEFT','RIGHT']`), cross layout removed, name-based push, tests updated.
-- All 5 suites PASS: `test_screen.py`, `test_plcmap.py`, `test_settings.py`,
-  `test_text_audit.py`, `test_io_comments.py`.
+- All 7 suites PASS: `test_screen.py`, `test_plcmap.py`, `test_settings.py`,
+  `test_brake.py`, `test_servo.py`, `test_text_audit.py`, `test_io_comments.py`.
 - Final screenshot verified visually (9 modules, nav single column fully visible, limits
   aligned, bottom bar visible) → `RESULT_TESTING_SCREEN.png`.
 - Docs created: `docs/README.md`, `docs/goal.md`, `docs/context_handoff.md`.
@@ -122,7 +122,9 @@ process path if stale.
 - Answer to bypass-reset question (SW-1268T: Dipper, Blinker, CNG, Navigation, Hazard;
   SW-1267G: Dipper; SW-1257J: CNG, Call, Start, Keyless; 1273E: those 4 + Hazard) — clear
   `mod["bypass"]` only after confirming scope.
-- Filled `TAGS_ALL_SCREENS.xlsx` (1400 tags exported) → then build Excel Import for PLC map.
+- ~~Filled `TAGS_ALL_SCREENS.xlsx`~~ superseded by **`TAG_MASTER.xlsx`** (the master tag
+  list, `C:\Users\upend\Documents\Default Project\`): user fills **YOUR PLC ADDRESS**, then
+  **IMPORT TAG MASTER** on the PLC map loads it (done — see "Next moves" 3).
 - User's latest direction: **"WPL soft simulator Modbus serial RTU COM1 COM2"**.
 
 ### Blocked
@@ -139,8 +141,11 @@ process path if stale.
    or capture screenshots (`_snap.py`, `_snap_io.py`, `_snap_plcmap.py`) + preview.
 2. **If user says yes to bypass reset:** clear `mod["bypass"]` flags in `model_definitions`
    via `model_mgr` (confirm scope first).
-3. **When `TAGS_ALL_SCREENS.xlsx` is returned filled:** build **Import Excel** for the PLC map
-   (Model/Name/Address/Data Type/Access/Decimal-Chars → `plc_widgets`/`addr_meta`/`custom_map`).
+3. **TAG_MASTER round trip (DONE):** `tools/build_tag_master.py` regenerates the workbook
+   from the code and keeps the user's filled addresses (deleted tags move to the REMOVED
+   TAGS sheet); **IMPORT TAG MASTER** on the PLC map reads it back (`Tag Name` → decoded
+   register/coil number, 93 map rows + user defined rows, Input & Output skipped) and the
+   user presses **Save**. Re-run both after any tag is added or removed.
 4. **Live-test path (current user request):** fix pymodbus `slave=`→`device_id` first, then
    establish Modbus RTU on a COM pair. Note ELTIMA currently exposes only COM1 (no COM2);
    COM2 must be created in ELTIMA VSPort or a different port chosen before the SCADA's RTU

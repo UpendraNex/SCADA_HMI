@@ -310,6 +310,82 @@ def restore_extra():
 
 step("restore addr_meta / custom_map", restore_extra)
 
+
+def import_tag_master():
+    """IMPORT TAG MASTER: the editable TAG_MASTER.xlsx replaces the map."""
+    import os
+    import tempfile
+    from openpyxl import Workbook
+    from screens.settings_screen import SettingsScreen
+
+    # --- address decoding of the file's YOUR PLC ADDRESS column
+    assert SettingsScreen._wire_addr(40221, "D") == 220, "40001+D register"
+    assert SettingsScreen._wire_addr(8403, "M") == 210, "8193+M coil"
+    assert SettingsScreen._wire_addr(14193, "X") == 6000, "M6000 coil"
+    assert SettingsScreen._wire_addr(10014, "X") == 13, "10001+X octal point"
+    assert SettingsScreen._wire_addr("abc", "D") is None, "junk cell"
+
+    hdr = ["No.", "Screen", "Tag Name", "Description", "Type", "Data Type",
+           "HMI Register", "Bit", "DIV", "Unit", "RW", "YOUR PLC ADDRESS"]
+    body = [
+        ("Testing (Auto)", "OK_COUNT", "D", "UINT", 1, "rw", 40209),
+        ("Testing (Auto)", "RESULT", "D", "INT", 1, "rw", 40403),
+        ("Testing (Auto)", "CAV1_ON2OFF_CURRENT", "D", "Scaled INT/UINT",
+         10, "ro", 40221),
+        ("Testing (Auto)", "CAV1_INPUT", "X", "BOOL", 1, "ro", 14193),
+        ("Testing (Auto)", "CAV1_COUNT_RESET", "M", "BOOL", 1, "pulse",
+         8403),
+        ("Manual", "CAV1_TARGET_POS", "D", "INT", 1, "rw", 41003),
+        ("Input & Output", "X10", "X", "BOOL", 1, "ro", 47901),
+        ("Recipe (PC)", "BATCH_PRESET", "PC", "INT", 1, "rw", None),
+    ]
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "TAG LIST"
+    ws.append(hdr)
+    for i, (scr, tag, typ, dtype, div, rw, addr) in enumerate(body, 1):
+        ws.append([i, scr, tag, "", typ, dtype, "", "", div, "", rw, addr])
+    path = os.path.join(tempfile.gettempdir(), "_tag_master_test.xlsx")
+    wb.save(path)
+
+    s = app.screen
+    stats = s._apply_tag_master(path, notify=False)
+    os.remove(path)
+    assert stats, "import returned no stats"
+    assert stats["io"] == 1 and stats["no_addr"] == 1 and stats["bad"] == 0, \
+        f"skip counters {stats}"
+
+    w = s._plc_widgets
+    # map rows filled from the file
+    assert w["plcmap.ok"].get() == "208", f"ok reg {w['plcmap.ok'].get()}"
+    assert w["plcmap.result"].get() == "402"
+    assert w["module.0.state.0.cur_reg"].get() == "220", "measurement reg"
+    assert w["module.0.rst_reg"].get() == "210", "reset coil"
+    # input_x stores the X POINT index, not the M6000 coil number
+    assert w["module.0.input_x"].get() == "0", "X point index"
+    # rows the file does not cover are cleared (old mapping removed)
+    assert w["plcmap.cycle"].get() == "", "old address must be removed"
+    assert w["module.1.state.1.opforce_reg"].get() == "", "old addr removed"
+    # every other addressed tag becomes a user defined row
+    names = [r["name"].get() for r in s._custom_rows]
+    assert names == ["CAV1_TARGET_POS"], f"custom rows {names}"
+    row = s._custom_rows[0]
+    assert row["addr"].get() == "1002", "40001+D must be decoded"
+    assert row["typ"].get() == "SIGNED BIN16" and row["acc"].get() == "EDITABLE"
+    # map rows keep the app's own Data Type / Access
+    assert s._meta_widgets["module.0.state.0.cur_reg"][0].get() == "SCALED INT"
+    assert s._meta_widgets["plcmap.ok"][1].get() == "EDITABLE"
+    # nothing is written until Save
+    d = app.dm.model_mgr.get_or_create(model)
+    assert d["plc_map"]["ok"] == orig["ok"], "import must not save by itself"
+    s._reset()          # back to the stored map
+    assert s._plc_widgets["plcmap.ok"].get() == str(orig["ok"]), \
+        "reset must undo import"
+    assert len(s._custom_rows) == 0, "reset must drop imported rows"
+
+
+step("import TAG_MASTER.xlsx", import_tag_master)
+
 step("back to menu", app._show_menu)
 
 

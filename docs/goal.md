@@ -93,7 +93,7 @@ PLC tag infrastructure (editable PLC map, tag Excel exchange) is central to the 
 | PM-06 | Recipe No Reg row in map | [DONE] |
 | PM-07 | MSG Reg row in map | [DONE] |
 | PM-08 | Export Tags button on PLC map screen | [OPEN] |
-| PM-09 | Import Excel for PLC map from user's filled `TAGS_ALL_SCREENS.xlsx` (Model/Name/Address/Data Type/Access/Decimal-Chars → `plc_widgets`/`addr_meta`/`custom_map`) | [BLOCKED — awaiting filled file] |
+| PM-09 | **IMPORT TAG MASTER** button on the PLC map: reads the editable `TAG_MASTER.xlsx` (`Tag Name` → `YOUR PLC ADDRESS`: 40001+D register, 8193+M coil, 10001+X point) and replaces `plc_widgets` + `custom_map` (map rows filled/cleared, every other addressed tag appended as a user defined row; Input & Output rows skipped) | [DONE] |
 | PM-10 | Resolve Result Reg (200) collision with Hazard/ON CHECK REG (200) | [OPEN] |
 
 ### 3.5 I/O & Comments

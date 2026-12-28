@@ -9,8 +9,12 @@ from tkinter import ttk, messagebox, filedialog
 import logging
 import copy
 import json
+import os
+
+from openpyxl import load_workbook
 
 from screens.theme import *
+from core.data_manager import IO_X_BASE   # X point n lives on coil M(6000+n)
 from models.recipe_manager import (flatten_definition, apply_rows,
                                    export_recipes_excel, import_recipes_excel)
 from models.model_manager import (is_brake_definition, build_brake_definition,
@@ -107,6 +111,46 @@ GLOBAL_REGS = [
     ("res_test_current", "Resistance Test Current Sel",
      "contact switch: code 1-5 = 0.5/2/2.5/3.5/4.5 A"),
 ]
+
+# ---------------------------------------------------------------------------
+# IMPORT TAG_MASTER - the editable TAG_MASTER.xlsx is the address master:
+# "YOUR PLC ADDRESS" column (40001+D register, 8193+M coil, 10001+X octal
+# point) replaces the addresses of the PLC Address Mapping screen.
+# ---------------------------------------------------------------------------
+TAG_MASTER_PATH = r"C:\Users\upend\Documents\Default Project\TAG_MASTER.xlsx"
+# PLC map row -> Tag Name of TAG_MASTER (global rows)
+GLOBAL_TAGS = {
+    "result": "RESULT", "ok": "OK_COUNT", "ng": "NG_COUNT",
+    "prod": "PROD_COUNT", "target": "TARGET", "batch": "BATCH_COUNT",
+    "coupler": "COUPLER_COUNT", "cycle": "AUTO_CYCLE_TIME",
+    "process": "PROCESS_ON", "max_travel": "AUTO_MAX_TRAVEL",
+    "max_travel_set": "MAX_TRAVEL_SET", "rst_batch_set": "RST_BATCH_SET",
+    "res_test_current": "RES_TEST_CURRENT",
+}
+# module rows -> tag ({n} = cavity number 1-4)
+MODULE_TAGS = {
+    "status_reg": "CAV{n}_HEADER_REG", "ok_reg": "CAV{n}_OK_COUNT",
+    "ng_reg": "CAV{n}_NG_COUNT", "coupler_reg": "CAV{n}_COUNT",
+    "rst_reg": "CAV{n}_COUNT_RESET", "input_x": "CAV{n}_INPUT",
+}
+# state rows -> tag ({n} = cavity, {d} = ON2OFF / OFF2ON direction token)
+STATE_TAGS = {
+    "testvolt_reg": "CAV{n}_TESTVOLT_{d}",
+    "cur_reg": "CAV{n}_{d}_CURRENT", "mvd_reg": "CAV{n}_{d}_MVD",
+    "contpt_reg": "CAV{n}_{d}_CONTPT", "opforce_reg": "CAV{n}_{d}_OPFORCE",
+    "res_zero_reg": "CAV{n}_RES_ZERO_{d}",
+    "res_contact_reg": "CAV{n}_RES_CONTACT_{d}",
+}
+DIR_TOKENS = ("ON2OFF", "OFF2ON")        # state 0 / state 1
+# TAG_MASTER Data Type column -> device type of a user defined row
+DTYPE_TO_OPT = {
+    "BOOL": "MEMORY BIT", "INT": "SIGNED BIN16", "UINT": "UNSIGNED BIN16",
+    "DINT": "SIGNED BIN32", "UDINT": "UNSIGNED BIN32",
+    "REAL/FLOAT32": "FLOAT", "DOUBLE/FLOAT64": "FLOAT",
+    "SCALED INT/UINT": "SCALED INT", "STRING/ASCII": "STRING",
+}
+# TAG_MASTER DIV column -> Decimal Point option (DIV 10 = one decimal place)
+DEC_FROM_DIV = {1: "0", 10: "1", 100: "2", 1000: "3", 10000: "4"}
 
 # ---------------------------------------------------------------------------
 # SETTINGS pages of the brake tester: display labels + HMI register tables
@@ -1079,11 +1123,18 @@ class SettingsScreen:
         tk.Button(tb, text="+  ADD ADDRESS", bg=ACCENT, fg=BG,
                   font=("Segoe UI", 9, "bold"), relief="flat", cursor="hand2",
                   command=self._add_custom_row).pack(side="left")
+        tk.Button(tb, text="IMPORT TAG MASTER", bg=GREEN, fg=BG,
+                  font=("Segoe UI", 9, "bold"), relief="flat", cursor="hand2",
+                  command=self._import_tag_master).pack(
+            side="left", padx=(6, 0))
         tk.Label(tb,
                  text="Edit any address, its Data Type and Access, then press "
                       "Save (bottom).  + ADD ADDRESS appends your own memory "
-                      "bits / registers — ✕ removes them.",
-                 bg=BG, fg=GRAY, font=("Segoe UI", 8)).pack(side="left", padx=10)
+                      "bits / registers — ✕ removes them.  IMPORT TAG MASTER "
+                      "replaces every address with the YOUR PLC ADDRESS "
+                      "column of TAG_MASTER.xlsx.",
+                 bg=BG, fg=GRAY, font=("Segoe UI", 8)).pack(
+            side="left", padx=10)
 
         # column captions (like the PLC recipe editor photo)
         cap = tk.Frame(c, bg=BG)
@@ -1396,6 +1447,202 @@ class SettingsScreen:
                              if r["frame"] is not frame]
         frame.destroy()
         self._renumber_custom()
+
+    # --------------------------------------------------- TAG_MASTER import
+    def _import_tag_master(self):
+        """IMPORT TAG MASTER button: pick the workbook, then rebuild the
+        whole PLC map from its YOUR PLC ADDRESS column."""
+        path = filedialog.askopenfilename(
+            title="Import TAG_MASTER.xlsx",
+            initialdir=os.path.dirname(TAG_MASTER_PATH) or ".",
+            initialfile=os.path.basename(TAG_MASTER_PATH),
+            filetypes=[("Excel workbook", "*.xlsx"), ("All files", "*.*")])
+        if path:
+            self._apply_tag_master(path)
+
+    def _apply_tag_master(self, path, notify=True):
+        """Replace every PLC map address with TAG_MASTER.xlsx.
+
+        Map rows (globals / per-cavity / per direction) are filled from the
+        matching Tag Name, rows the file does not cover are cleared; every
+        other addressed tag becomes a user defined row.  Data Type and
+        Access of the map rows keep the app's own interpretation - only the
+        user defined rows take the file's Data Type / RW / DIV.
+        Returns the stats dict, or None when the file cannot be read."""
+        try:
+            tags, stats = self._read_tag_master(path)
+        except Exception as exc:  # noqa: BLE001 - reported to the user
+            logger.exception("TAG_MASTER import failed: %s", path)
+            if notify:
+                messagebox.showerror("Import failed", f"{path}\n\n{exc}")
+            return None
+
+        used = set()
+        filled = cleared = 0
+        for fkey in list(self._plc_widgets):
+            parts = fkey.split(".")
+            tag = None
+            if parts[0] == "plcmap" and len(parts) == 2:
+                tag = GLOBAL_TAGS.get(parts[1])
+            elif parts[0] == "module" and len(parts) >= 3:
+                try:
+                    cav = int(parts[1]) + 1
+                except ValueError:
+                    cav = 0
+                if len(parts) == 3:
+                    tpl = MODULE_TAGS.get(parts[2])
+                    tag = tpl.format(n=cav) if tpl else None
+                elif len(parts) == 5 and parts[2] == "state":
+                    tpl = STATE_TAGS.get(parts[4])
+                    try:
+                        si = int(parts[3])
+                    except ValueError:
+                        si = -1
+                    if tpl and 0 <= si < len(DIR_TOKENS):
+                        tag = tpl.format(n=cav, d=DIR_TOKENS[si])
+            entry = tags.get(tag) if tag else None
+            if entry is None:
+                self._plc_widgets[fkey].set("")   # old address removed
+                cleared += 1
+                continue
+            addr = entry["addr"]
+            if parts[-1] == "input_x" and addr >= IO_X_BASE:
+                addr -= IO_X_BASE     # X point index, not the M6000 coil
+            self._plc_widgets[fkey].set(str(addr))
+            used.add(tag)
+            filled += 1
+
+        # user defined rows = every other tag that carries an address
+        for row in list(self._custom_rows):
+            row["frame"].destroy()
+        self._custom_rows = []
+        custom = 0
+        for name, e in tags.items():
+            if name in used:
+                continue
+            self._add_custom_row(name, str(e["addr"]), e["type"],
+                                 e["access"], e["dec"])
+            custom += 1
+
+        stats.update({"filled": filled, "cleared": cleared, "custom": custom})
+        logger.info("TAG_MASTER imported: %s", stats)
+        if notify:
+            messagebox.showinfo(
+                "TAG_MASTER imported",
+                f"{os.path.basename(path)}\n\n"
+                f"PLC map rows filled ......... {filled}\n"
+                f"PLC map rows cleared ........ {cleared}\n"
+                f"User defined rows ........... {custom}\n"
+                f"Skipped - Input & Output .... {stats['io']}\n"
+                f"Skipped - no address ........ {stats['no_addr']}\n"
+                f"Skipped - unreadable ........ {stats['bad']}\n\n"
+                "Press SAVE (bottom) to store the map.")
+        return stats
+
+    @staticmethod
+    def _wire_addr(raw, typ):
+        """TAG_MASTER wire address -> app register / coil number.
+
+        40001+D = data register, 10001+X / 12001+Y = IO point (point
+        number in decimal, the HMI writes it in octal), 8193+M = coil.
+        None when the cell holds no number."""
+        try:
+            n = int(float(str(raw).strip()))
+        except (TypeError, ValueError):
+            return None
+        if n >= 40000:                       # holding register 40001 + D
+            return n - 40001
+        if typ in ("X", "Y") and 10000 <= n < 13000:
+            return n - (10000 if typ == "X" else 12000) - 1
+        if n >= 8193:                        # coil 8193 + M
+            return n - 8193
+        return n
+
+    @staticmethod
+    def _custom_meta(typ, dtype, rw, div):
+        """Type / Data Type / RW / DIV of TAG_MASTER -> device type, Access
+        and Decimal Point option of a user defined PLC map row."""
+        access = "READ ONLY" if str(rw or "").strip().lower() == "ro" \
+            else "EDITABLE"
+        if str(typ or "").strip().upper() == "M" or \
+                str(dtype or "").strip().upper().startswith("BOOL"):
+            return "MEMORY BIT", access, ""
+        app_type = DTYPE_TO_OPT.get(str(dtype or "").strip().upper(),
+                                    "SIGNED BIN16")
+        try:
+            div_n = int(float(div))
+        except (TypeError, ValueError):
+            div_n = None
+        dec = DEC_FROM_DIV.get(div_n, "") if app_type in ("SCALED INT",
+                                                          "FLOAT") else ""
+        return app_type, access, dec
+
+    @staticmethod
+    def _read_tag_master(path):
+        """TAG_MASTER.xlsx -> ({tag: entry}, stats).
+
+        entry = decoded app address + Data Type / Access / Decimal Point of
+        the row; Input & Output rows (packed registers of the IO screen) and
+        rows without an address are counted, not imported."""
+        wb = load_workbook(path, read_only=True, data_only=True)
+        try:
+            if "TAG LIST" not in wb.sheetnames:
+                raise ValueError("the workbook has no 'TAG LIST' sheet")
+            rows = wb["TAG LIST"].iter_rows(values_only=True)
+            header = next(rows, None)
+            if not header:
+                raise ValueError("'TAG LIST' sheet is empty")
+            col = {str(h).strip().upper(): i
+                   for i, h in enumerate(header) if h is not None}
+
+            def _col(*names):
+                for nm in names:
+                    if nm in col:
+                        return col[nm]
+                return None
+
+            c_tag = _col("TAG NAME", "TAG")
+            c_addr = _col("YOUR PLC ADDRESS", "PLC ADDRESS")
+            if c_tag is None or c_addr is None:
+                raise ValueError("Tag Name / YOUR PLC ADDRESS column "
+                                 "not found in the header")
+            c_type, c_dtype = _col("TYPE"), _col("DATA TYPE")
+            c_rw, c_div, c_scr = _col("RW"), _col("DIV"), _col("SCREEN")
+
+            def _cell(row, i):
+                return row[i] if i is not None and i < len(row) else None
+
+            tags = {}
+            stats = {"io": 0, "no_addr": 0, "bad": 0}
+            for row in rows:
+                raw_tag = _cell(row, c_tag)
+                if raw_tag in (None, ""):
+                    continue
+                tag = str(raw_tag).strip()
+                screen = str(_cell(row, c_scr) or "").strip().upper()
+                if screen.startswith("INPUT & OUTPUT"):
+                    stats["io"] += 1          # packed bits of the IO page
+                    continue
+                raw_addr = _cell(row, c_addr)
+                if raw_addr in (None, ""):
+                    stats["no_addr"] += 1     # PC / SQLite only tags
+                    continue
+                typ = str(_cell(row, c_type) or "").strip().upper()
+                addr = SettingsScreen._wire_addr(raw_addr, typ)
+                if addr is None:
+                    stats["bad"] += 1
+                    continue
+                if tag in tags:
+                    continue                  # same tag listed twice
+                dtype = str(_cell(row, c_dtype) or "").strip().upper()
+                rw = str(_cell(row, c_rw) or "").strip().lower()
+                dt, acc, dec = SettingsScreen._custom_meta(
+                    typ, dtype, rw, _cell(row, c_div))
+                tags[tag] = {"addr": addr, "type": dt, "access": acc,
+                             "dec": dec}
+            return tags, stats
+        finally:
+            wb.close()
 
     def _render_plcmap(self):
         if self.mode != "plcmap":
