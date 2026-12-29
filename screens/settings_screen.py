@@ -1271,6 +1271,7 @@ class SettingsScreen:
                       "#10": "unit"}
     GRID_EDIT_FIELDS = ("no", "screen", "tag", "desc", "type", "dtype",
                         "hmi", "bit", "div", "unit", "rw", "addr")
+    GRID_VISIBLE_ROWS = 30      # grid height in rows (own scrollbar)
     GRID_COLS = (
         ("no", "No.", 50, "center"),
         ("screen", "Screen", 190, "w"),
@@ -1320,8 +1321,16 @@ class SettingsScreen:
         style.map("Tag.Treeview", background=[("selected", ROW_SEL)],
                   foreground=[("selected", BG)])
         cols = [c[0] for c in self.GRID_COLS]
-        tree = ttk.Treeview(band, columns=cols, show="headings",
+        # Fixed visible height + own scrollbar: sizing the tree to all
+        # 592 items inside the page canvas made every cell refresh
+        # relayout the whole grid (~2 s per edit, ~5 s to open).
+        holder = tk.Frame(band, bg=PANEL)
+        holder.pack(fill="x")
+        tree = ttk.Treeview(holder, columns=cols, show="headings",
+                            height=self.GRID_VISIBLE_ROWS,
                             style="Tag.Treeview")
+        sb = ttk.Scrollbar(holder, orient="vertical", command=tree.yview)
+        tree.configure(yscrollcommand=sb.set)
         for key, text, width, anchor in self.GRID_COLS:
             tree.heading(key, text=text)
             # Description absorbs the remaining width, the rest is fixed
@@ -1333,7 +1342,10 @@ class SettingsScreen:
         tree.tag_configure("user", background=CARD)
         tree.tag_configure("dim", foreground=GRAY)
         tree.bind("<Double-1>", self._on_grid_double)
-        tree.pack(fill="x")
+        tree.bind("<MouseWheel>", lambda e: tree.yview_scroll(
+            -1 if e.delta > 0 else 1, "units"))
+        tree.pack(side="left", fill="x", expand=True)
+        sb.pack(side="right", fill="y")
         self._tag_tree = tree
         if rows:
             self._fill_grid(rows, apply_saved=reload_saved)
@@ -1446,7 +1458,6 @@ class SettingsScreen:
                                   tags=tuple(tags))
                 r["iid"] = iid
                 self._grid_rows[iid] = r
-        tree.configure(height=len(tree.get_children("")))
 
     def _on_grid_double(self, event):
         """Double-click a cell to edit it, like in Excel: Type / Data Type /
