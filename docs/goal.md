@@ -89,12 +89,13 @@ PLC tag infrastructure (editable PLC map, tag Excel exchange) is central to the 
 | PM-02 | Map table per photo: No. / Name / Address / Data Type / Pts / Dec./Chars / Access | [DONE] |
 | PM-03 | TYPE_OPTS: MEMORY BIT, SIGNED BIN16, UNSIGNED BIN16, SIGNED BIN32, UNSIGNED BIN32, FLOAT, SCALED INT, STRING | [DONE] |
 | PM-04 | FLOAT/SCALED INT → Decimal Point 0–4 (default 2); STRING → Chars (2/register); Pts auto | [DONE] |
-| PM-05 | + ADD ADDRESS / ✕ REMOVE user rows | [DONE] |
+| PM-05 | `+ ADD ADDRESS` / `✕ REMOVE` user rows (USER DEFINED band of the TAG LIST grid) | [DONE] |
 | PM-06 | Recipe No Reg row in map | [DONE] |
 | PM-07 | MSG Reg row in map | [DONE] |
 | PM-08 | Export Tags button on PLC map screen | [OPEN] |
-| PM-09 | **IMPORT TAG MASTER** button on the PLC map: reads the editable `TAG_MASTER.xlsx` (`Tag Name` → `YOUR PLC ADDRESS`: 40001+D register, 8193+M coil, 10001+X point) and replaces `plc_widgets` + `custom_map` (map rows filled/cleared, every other addressed tag appended as a user defined row; Input & Output rows skipped) | [DONE] |
+| PM-09 | **IMPORT TAG MASTER** button on the PLC map: reads the editable `TAG_MASTER.xlsx` (`Tag Name` → `YOUR PLC ADDRESS`: 40001+D register, 8193+M coil, 10001+X point) and replaces the stored map (wiring variables filled/cleared; Input & Output rows skipped); the TAG LIST grid is rebuilt from the same workbook | [DONE] |
 | PM-10 | Resolve Result Reg (200) collision with Hazard/ON CHECK REG (200) | [OPEN] |
+| PM-11 | PLC map is the TAG LIST grid only (no wiring rows); every cell editable like Excel — Type/Data Type/RW dropdowns (workbook lists), text editors for all other columns incl. Tag Name, address dialog for YOUR PLC ADDRESS; edits stored as `grid_edits` with the common map; `tools/build_tag_master.py` merge-updates `TAG_MASTER.xlsx` when tags are added/removed in code | [DONE] |
 
 ### 3.5 I/O & Comments
 

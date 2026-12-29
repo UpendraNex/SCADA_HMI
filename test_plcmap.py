@@ -48,6 +48,7 @@ def clean_map_store():
     sub = payload.get("brake")
     if isinstance(sub, dict):
         sub["custom_map"] = []
+        sub["grid_edits"] = {}
         (sub.get("addr_meta") or {}).pop("plcmap.cycle", None)
         for mod in sub.get("modules") or []:
             mod.pop("ok_reg", None)
@@ -55,6 +56,7 @@ def clean_map_store():
     for m in all_models():
         d = app.dm.model_mgr.get_or_create(m["model_code"])
         d["custom_map"] = []
+        d["grid_edits"] = {}
         (d.get("addr_meta") or {}).pop("plcmap.cycle", None)
         d["modules"][0].pop("ok_reg", None)
         app.dm.model_mgr.save_definition(d)
@@ -69,6 +71,7 @@ def open_plcmap():
     assert s.mode == "plcmap", "mode not plcmap"
     assert hasattr(s, "_plc_widgets"), "no _plc_widgets"
     assert len(s._plc_widgets) > 10, f"only {len(s._plc_widgets)} mapping fields"
+    assert getattr(s, "_tag_tree", None) is not None, "no TAG LIST grid"
     # 546-only: no machine-family switch any more
     assert not hasattr(s, "_family_var"), "family combobox must be gone"
     assert s._map_family == "brake", "map must be the brake map"
@@ -239,10 +242,172 @@ def check_type_access_columns():
 
 step("type + access columns", check_type_access_columns)
 
+
+def tag_grid_like_excel():
+    """The TAG LIST grid shows TAG_MASTER.xlsx itself: the same columns,
+    grouped by Screen with alternating rows, editable addresses."""
+    from screens.settings_screen import SettingsScreen, TAG_MASTER_PATH
+
+    s = app.screen
+    tree = s._tag_tree
+    assert tree is not None, "no TAG LIST grid"
+    heads = [tree.heading(c, "text") for c in tree["columns"]]
+    assert heads == ["No.", "Screen", "Tag Name", "Description", "Type",
+                     "Data Type", "HMI Register", "Bit", "DIV", "Unit",
+                     "RW", "YOUR PLC ADDRESS"], heads
+    assert s._grid_path == TAG_MASTER_PATH, "grid must load the workbook"
+
+    rows, _stats = SettingsScreen._read_tag_grid(TAG_MASTER_PATH)
+    groups = []
+    for r in rows:
+        if r["group"] not in groups:
+            groups.append(r["group"])
+    items = tree.get_children("")
+    assert len(items) == len(rows) + len(groups), \
+        f"{len(items)} items for {len(rows)} rows + {len(groups)} groups"
+    # first band = first Screen of the file, its rows follow
+    assert tree.item(items[0], "values")[1] == groups[0], "group header"
+    assert "group" in tree.item(items[0], "tags"), "group style"
+    tags_of = [tree.item(i, "tags") for i in items]
+    assert any("alt" in t for t in tags_of), "alternating row colour"
+    assert any("group" not in t for t in tags_of), "data rows present"
+    # an Input & Output row is dimmed (it is never imported / saved)
+    io_row = next(r for r in s._grid_rows.values() if r.get("io"))
+    assert "dim" in tree.item(io_row["iid"], "tags"), "IO row must be dim"
+
+    # double-click editing: the wiring row above follows the grid cell
+    ok_row = next(r for r in s._grid_rows.values()
+                  if r.get("tag") == "OK_COUNT")
+    orig_raw = str(ok_row["addr"])
+    orig_ok = s._plc_widgets["plcmap.ok"].get()
+    assert orig_raw, "OK_COUNT must carry its file address"
+    assert s._set_grid_addr(ok_row, "40210") is True
+    assert s._plc_widgets["plcmap.ok"].get() == "209", "wiring row follows"
+    assert s._set_grid_addr(ok_row, "not-a-number") is False, "junk rejected"
+    assert s._plc_widgets["plcmap.ok"].get() == "209", "junk changes nothing"
+    s._set_grid_addr(ok_row, orig_raw)
+    s._plc_widgets["plcmap.ok"].set(orig_ok)   # the stored map wins again
+    assert ok_row["addr"] == orig_raw, "address restored"
+
+
+step("TAG LIST grid: rows / columns / edit", tag_grid_like_excel)
+
+
+def grid_cell_dropdown_edits():
+    """Excel-like cell editing: Type / Data Type / RW dropdowns, text cells,
+    wiring meta follows, and the edits survive Save + reopen."""
+    from screens.settings_screen import SettingsScreen
+
+    s = app.screen
+    # the same lists as the workbook's data validation
+    assert SettingsScreen.GRID_TYPE_OPTS == ("D", "M", "X", "Y", "PC")
+    assert "SCALED INT/UINT" in SettingsScreen.GRID_DTYPE_OPTS
+    assert "UINT" in SettingsScreen.GRID_DTYPE_OPTS
+    assert "REAL/FLOAT32" in SettingsScreen.GRID_DTYPE_OPTS
+    assert SettingsScreen.GRID_RW_OPTS == ("ro", "rw", "pulse")
+
+    cur = next(r for r in s._grid_rows.values()
+               if r.get("tag") == "CAV1_ON2OFF_CURRENT")
+    fkey = "module.0.state.0.cur_reg"
+    orig = {f: str(cur.get(f, "") or "")
+            for f in SettingsScreen.GRID_EDIT_FIELDS}
+    mw = s._meta_widgets[fkey]
+    orig_meta = (mw[0].get(), mw[1].get(), mw[2].get())
+
+    # the in-cell dropdown opens over the cell; Esc leaves it untouched
+    ed = s._grid_cell_edit(cur, "dtype", SettingsScreen.GRID_DTYPE_OPTS)
+    assert ed is not None, "no cell editor"
+    root.update()
+    ed.event_generate("<Escape>")
+    root.update()
+    assert not ed.winfo_exists(), "Esc must close the editor"
+    assert cur["dtype"] == orig["dtype"], "Esc changed the cell"
+
+    # Data Type dropdown -> the wiring row's device type follows
+    assert s._set_grid_cell(cur, "dtype", "REAL/FLOAT32") is True
+    assert cur["dtype"] == "REAL/FLOAT32"
+    assert mw[0].get() == "FLOAT", "meta type must follow the dropdown"
+    # RW dropdown -> Access follows
+    assert s._set_grid_cell(cur, "rw", "rw") is True
+    assert mw[1].get() == "EDITABLE", "rw must make the row EDITABLE"
+    # DIV text cell -> Decimal Point follows (DIV 100 = 2 places)
+    assert s._set_grid_cell(cur, "div", "100") is True
+    assert mw[2].get() == "2", "DIV 100 must set dec 2"
+    # junk is rejected and changes nothing
+    assert s._set_grid_cell(cur, "dtype", "NOPE") is False
+    assert s._set_grid_cell(cur, "div", "abc") is False
+    assert cur["dtype"] == "REAL/FLOAT32" and cur["div"] == "100"
+
+    # Save stores the cell edits; reopening shows them again
+    s._save()
+    d = app.dm.model_mgr.get_or_create(model)
+    edmap = (d.get("grid_edits") or {}).get("CAV1_ON2OFF_CURRENT", {})
+    assert edmap.get("dtype") == "REAL/FLOAT32", f"grid_edits {edmap}"
+    assert edmap.get("rw") == "rw" and edmap.get("div") == "100", edmap
+    s._reset()
+    cur2 = next(r for r in s._grid_rows.values()
+                if r.get("tag") == "CAV1_ON2OFF_CURRENT")
+    assert (cur2["dtype"], cur2["rw"], cur2["div"]) == \
+        ("REAL/FLOAT32", "rw", "100"), "cell edits must reload"
+
+    # restore the workbook cells + wiring meta, then save again
+    # (re-fetch mw: _reset rebuilt the screen's variables)
+    mw = s._meta_widgets[fkey]
+    for f in ("dtype", "rw", "div"):
+        assert s._set_grid_cell(cur2, f, orig[f]) is True
+    mw[0].set(orig_meta[0])
+    mw[1].set(orig_meta[1])
+    mw[2].set(orig_meta[2])
+    s._save()
+    s._reset()
+    cur3 = next(r for r in s._grid_rows.values()
+                if r.get("tag") == "CAV1_ON2OFF_CURRENT")
+    assert cur3["dtype"] == orig["dtype"], "dtype must be restored"
+
+
+step("TAG LIST grid: dropdown cell edits", grid_cell_dropdown_edits)
+
+
+def grid_tagname_edit():
+    """Every cell is editable like Excel - including Tag Name (a rename is
+    stored under the workbook name and survives Save + reopen)."""
+    s = app.screen
+    row = next(r for r in s._grid_rows.values()
+               if r.get("tag") == "CAV1_TARGET_POS")
+    orig_no, orig_desc = str(row.get("no")), str(row.get("desc"))
+    assert s._set_grid_cell(row, "tag", "CAV1 TARGET POS") is False, \
+        "spaces must be rejected"
+    assert s._set_grid_cell(row, "no", "999") is True, "no edit rejected"
+    assert row["no"] == "999", f"no cell {row['no']}"
+    assert s._set_grid_cell(row, "tag", "CAV1_TARGET_POS_X") is True, \
+        "tag rename rejected"
+    assert s._set_grid_cell(row, "desc", "Renamed in test") is True, \
+        "desc edit rejected"
+    s._save()
+    s._reset()
+    row2 = next((r for r in s._grid_rows.values()
+                 if r.get("tag") == "CAV1_TARGET_POS_X"), None)
+    assert row2 is not None, "renamed row missing after reopen"
+    assert row2["desc"] == "Renamed in test", "rename must reload"
+    # restore the workbook identity, then save again
+    assert s._set_grid_cell(row2, "tag", "CAV1_TARGET_POS") is True, \
+        "tag restore rejected"
+    assert s._set_grid_cell(row2, "no", orig_no) is True, "no restore rejected"
+    assert s._set_grid_cell(row2, "desc", orig_desc) is True, \
+        "desc restore rejected"
+    s._save()
+    s._reset()
+    assert any(r.get("tag") == "CAV1_TARGET_POS"
+               for r in s._grid_rows.values()), "tag must be restored"
+
+
+step("TAG LIST grid: tag name edit", grid_tagname_edit)
+
 _orig_extra = {}
 
 
 def custom_rows_add_save_remove():
+    from screens.settings_screen import SettingsScreen, TAG_MASTER_PATH
     s = app.screen
     d0 = app.dm.model_mgr.get_or_create(model)
     _orig_extra["addr_meta"] = d0.get("addr_meta")
@@ -251,9 +416,12 @@ def custom_rows_add_save_remove():
     n0 = len(s._custom_rows)
     s._add_custom_row("My Sensor", "500", "FLOAT", "EDITABLE")
     assert len(s._custom_rows) == n0 + 1, "ADD ADDRESS must add a row"
+    row = s._custom_rows[-1]
+    assert row["no"] == f"U{n0 + 1}", f"row number {row['no']}"
+    assert "user" in s._tag_tree.item(row["iid"], "tags"), "user style"
     # FLOAT shows the Decimal Point option and Pts 2 (2 registers)
-    assert s._custom_rows[-1]["pts"].get() == "2", "FLOAT row must show Pts 2"
-    assert s._custom_rows[-1]["extra"].get() == "2", "FLOAT default dec"
+    assert row["pts"].get() == "2", "FLOAT row must show Pts 2"
+    assert row["extra"].get() == "2", "FLOAT default dec"
     # STRING shows the Chars option; 2 chars per data register -> 10 = Pts 5
     s._add_custom_row("My Text", "510", "STRING", "READ ONLY")
     assert s._custom_rows[-1]["extra"].get() == "10", "STRING default chars"
@@ -262,18 +430,28 @@ def custom_rows_add_save_remove():
     # SCALED INT shows the Decimal Point option too
     s._add_custom_row("My Scaled", "520", "SCALED INT", "READ ONLY")
     assert s._custom_rows[-1]["extra"].get() == "2", "SCALED INT default dec"
-    s._remove_custom_row(s._custom_rows[-1]["frame"])
-    s._remove_custom_row(s._custom_rows[-1]["frame"])
+    s._remove_custom_row(s._custom_rows[-1]["iid"])
+    s._remove_custom_row(s._custom_rows[-1]["iid"])
     assert len(s._custom_rows) == n0 + 1, "REMOVE must delete the rows"
     s._meta_widgets["plcmap.cycle"][0].set("SIGNED BIN32")
     s._save()
     d = app.dm.model_mgr.get_or_create(model)
     cm = d.get("custom_map", [])
-    assert len(cm) == 1, f"custom_map {cm}"
-    assert cm[0]["name"] == "My Sensor" and cm[0]["addr"] == 500, \
-        f"custom row content {cm[0]}"
-    assert cm[0]["type"] == "FLOAT" and cm[0]["access"] == "EDITABLE"
-    assert cm[0].get("dec") == 2, f"FLOAT decimal point not saved {cm[0]}"
+    names = [c["name"] for c in cm]
+    assert "My Sensor" in names, f"custom_map starts {names[:5]}"
+    me = next(c for c in cm if c["name"] == "My Sensor")
+    assert me["addr"] == 500, f"custom row content {me}"
+    assert me["type"] == "FLOAT" and me["access"] == "EDITABLE"
+    assert me.get("dec") == 2, f"FLOAT decimal point not saved {me}"
+    # the TAG LIST grid saves with it: workbook rows yes, the rest no
+    assert "CAV1_MAX_TRAVEL" in names, "workbook row must be saved"
+    assert "OK_COUNT" not in names, "wiring row must not be duplicated"
+    assert len(names) == len(set(names)), "duplicate names in custom_map"
+    rows, _stats = SettingsScreen._read_tag_grid(TAG_MASTER_PATH)
+    io_tags = {r["tag"] for r in rows if r["io"]}
+    assert not (io_tags & set(names)), "Input & Output rows must be skipped"
+    no_addr = {r["tag"] for r in rows if not r["addr"]}
+    assert not (no_addr & set(names)), "rows without address must be skipped"
     assert d["addr_meta"]["plcmap.cycle"]["type"] == "SIGNED BIN32", \
         "type not saved"
     # reload -> the saved row comes back with its options
@@ -284,11 +462,12 @@ def custom_rows_add_save_remove():
     assert s._custom_rows[0]["extra"].get() == "2", "dec must reload"
     assert s._custom_rows[0]["pts"].get() == "2", "Pts must reload"
     # remove it
-    s._remove_custom_row(s._custom_rows[0]["frame"])
+    s._remove_custom_row(s._custom_rows[0]["iid"])
     assert len(s._custom_rows) == 0, "REMOVE must delete the row"
     s._save()
     d = app.dm.model_mgr.get_or_create(model)
-    assert d.get("custom_map") == [], "removed row must not save"
+    assert "My Sensor" not in [c["name"] for c in d.get("custom_map", [])], \
+        "removed row must not save"
 
 
 step("custom rows: add / save / reload / remove", custom_rows_add_save_remove)
@@ -316,7 +495,7 @@ def import_tag_master():
     import os
     import tempfile
     from openpyxl import Workbook
-    from screens.settings_screen import SettingsScreen
+    from screens.settings_screen import SettingsScreen, TAG_MASTER_PATH
 
     # --- address decoding of the file's YOUR PLC ADDRESS column
     assert SettingsScreen._wire_addr(40221, "D") == 220, "40001+D register"
@@ -366,12 +545,23 @@ def import_tag_master():
     # rows the file does not cover are cleared (old mapping removed)
     assert w["plcmap.cycle"].get() == "", "old address must be removed"
     assert w["module.1.state.1.opforce_reg"].get() == "", "old addr removed"
-    # every other addressed tag becomes a user defined row
-    names = [r["name"].get() for r in s._custom_rows]
-    assert names == ["CAV1_TARGET_POS"], f"custom rows {names}"
-    row = s._custom_rows[0]
-    assert row["addr"].get() == "1002", "40001+D must be decoded"
-    assert row["typ"].get() == "SIGNED BIN16" and row["acc"].get() == "EDITABLE"
+    # the TAG LIST grid mirrors the imported workbook - and nothing else
+    assert s._grid_path == path, "grid must be rebuilt from the file"
+    assert len(s._grid_rows) == len(body), \
+        f"{len(s._grid_rows)} grid rows for {len(body)} file rows"
+    assert len(s._custom_rows) == 0, "import must drop the old user rows"
+    tgt = next(r for r in s._grid_rows.values()
+               if r.get("tag") == "CAV1_TARGET_POS")
+    assert tgt["addr"] == "41003", f"raw cell {tgt['addr']}"
+    assert (tgt["type"], tgt["dtype"], tgt["rw"]) == ("D", "INT", "rw"), \
+        f"columns {tgt['type']} {tgt['dtype']} {tgt['rw']}"
+    assert SettingsScreen._wire_addr(tgt["addr"], tgt["type"]) == 1002, \
+        "40001+D must decode to a register"
+    io_row = next(r for r in s._grid_rows.values() if r.get("tag") == "X10")
+    assert io_row["io"], "X10 is an Input & Output row"
+    pc_row = next(r for r in s._grid_rows.values()
+                  if r.get("tag") == "BATCH_PRESET")
+    assert not pc_row["addr"], "PC-only tag carries no address"
     # map rows keep the app's own Data Type / Access
     assert s._meta_widgets["module.0.state.0.cur_reg"][0].get() == "SCALED INT"
     assert s._meta_widgets["plcmap.ok"][1].get() == "EDITABLE"
@@ -381,7 +571,9 @@ def import_tag_master():
     s._reset()          # back to the stored map
     assert s._plc_widgets["plcmap.ok"].get() == str(orig["ok"]), \
         "reset must undo import"
-    assert len(s._custom_rows) == 0, "reset must drop imported rows"
+    assert s._grid_path == TAG_MASTER_PATH, "reset must reload TAG_MASTER"
+    leftover = [r["name"].get() for r in s._custom_rows]
+    assert not leftover, f"reset must drop imported rows: {leftover[:8]}"
 
 
 step("import TAG_MASTER.xlsx", import_tag_master)
