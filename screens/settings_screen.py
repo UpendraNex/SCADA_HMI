@@ -11,7 +11,9 @@ import copy
 import json
 import os
 
-from openpyxl import load_workbook
+from openpyxl import Workbook, load_workbook
+from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.worksheet.datavalidation import DataValidation
 
 from screens.theme import *
 from core.data_manager import IO_X_BASE   # X point n lives on coil M(6000+n)
@@ -1131,6 +1133,10 @@ class SettingsScreen:
                   font=("Segoe UI", 9, "bold"), relief="flat", cursor="hand2",
                   command=self._import_tag_master).pack(
             side="left", padx=(6, 0))
+        tk.Button(tb, text="EXPORT TAGS", bg=CARD, fg=FG,
+                  font=("Segoe UI", 9, "bold"), relief="flat", cursor="hand2",
+                  command=self._export_tags).pack(
+            side="left", padx=(6, 0))
         tk.Label(tb,
                  text="Double-click a TAG LIST row's YOUR PLC ADDRESS to edit "
                       "it, then press Save (bottom).  IMPORT TAG MASTER "
@@ -2090,6 +2096,71 @@ class SettingsScreen:
         self._renumber_custom()
 
     # --------------------------------------------------- TAG_MASTER import
+    def _export_tags(self):
+        """EXPORT TAGS button: write the grid as it stands (every workbook
+        row with its current cell edits, plus the USER DEFINED rows) to an
+        Excel file on the Desktop - same columns, formatting and dropdown
+        lists as TAG_MASTER.xlsx, so anyone can edit the copy."""
+        tree = self._tag_tree
+        rows = []
+        if tree is not None:
+            for iid in tree.get_children(""):
+                row = self._grid_rows.get(iid)
+                if row is None:
+                    continue                    # group header row
+                vals = list(self._grid_values(row))
+                if row.get("kind") == "user":
+                    vals[1] = "USER DEFINED"
+                rows.append(vals)
+        if not rows:
+            messagebox.showwarning("Export Tags", "No tags to export")
+            return
+        dest = os.path.join(os.path.expanduser("~"), "Desktop",
+                            "TAG_MASTER_Export.xlsx")
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "TAG LIST"
+        ws.append([text for _k, text, _w, _a in self.GRID_COLS])
+        for i, vals in enumerate(rows, start=1):
+            ws.append([i, *vals[1:]])
+        hdr_font = Font(bold=True, color="FFFFFF")
+        hdr_fill = PatternFill("solid", fgColor="1F3044")
+        for c in ws[1]:
+            c.font = hdr_font
+            c.fill = hdr_fill
+            c.alignment = Alignment(horizontal="center")
+        addr_fill = PatternFill("solid", fgColor="FFF6CC")
+        for r in range(2, ws.max_row + 1):
+            ws.cell(row=r, column=12).fill = addr_fill
+        for i, w in enumerate((5, 20, 30, 56, 6, 16, 18, 5, 5, 5, 7, 20),
+                              start=1):
+            ws.column_dimensions[chr(64 + i)].width = w
+        ws.freeze_panes = "A2"
+        ws.auto_filter.ref = f"A1:L{ws.max_row}"
+        for col, formula in (
+                ("E", '"D,M,X,Y,PC"'),
+                ("F", '"BOOL,INT,UINT,DINT,UDINT,REAL/FLOAT32,'
+                      'DOUBLE/FLOAT64,SCALED INT/UINT,STRING/ASCII"'),
+                ("K", '"ro,rw,pulse"')):
+            dv = DataValidation(type="list", formula1=formula,
+                                allow_blank=True, showDropDown=False)
+            ws.add_data_validation(dv)
+            dv.add(f"{col}2:{col}{ws.max_row}")
+        try:
+            wb.save(dest)
+        except Exception as exc:  # noqa: BLE001 - reported to the user
+            logger.exception("TAG export failed: %s", dest)
+            messagebox.showerror("Export failed", f"{dest}\n\n{exc}")
+            return
+        finally:
+            wb.close()
+        logger.info("Tags exported: %s (%d rows)", dest, len(rows))
+        messagebox.showinfo(
+            "Tags exported",
+            f"{len(rows)} tags written to:\n{dest}\n\n"
+            "Same columns and dropdowns as TAG_MASTER.xlsx - "
+            "edit it in Excel, then IMPORT TAG MASTER to use it.")
+
     def _import_tag_master(self):
         """IMPORT TAG MASTER button: pick the workbook, then rebuild the
         whole PLC map from its YOUR PLC ADDRESS column."""

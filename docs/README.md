@@ -273,6 +273,10 @@ recipe. Columns exactly as in the reference photo:
   workbook (addresses, types, descriptions) are preserved, new tags are appended, and
   tags deleted from the code move to the **REMOVED TAGS** sheet — so anyone can keep
   editing the Excel file directly (its Type / Data Type / RW columns have dropdowns).
+- **EXPORT TAGS** writes the grid as it currently stands (workbook rows with their cell
+  edits, plus USER DEFINED rows) to `Desktop\TAG_MASTER_Export.xlsx` — same 12 columns,
+  formatting and Type/Data Type/RW dropdowns as the master, so the copy can be edited in
+  Excel anywhere and brought back with **IMPORT TAG MASTER**.
 - Save confirms: `PLC mapping saved - COMMON for all models (applied to N recipes)`.
 - Note: the live map currently has Result Reg = 200, which collides with the Hazard Module/ON
   CHECK REG = 200 — verify before relying on the result lamp (see Known Limitations).

@@ -578,6 +578,53 @@ def import_tag_master():
 
 step("import TAG_MASTER.xlsx", import_tag_master)
 
+
+def export_tags_excel():
+    """EXPORT TAGS writes the grid (rows as edited) to
+    Desktop\\TAG_MASTER_Export.xlsx with the workbook's columns/dropdowns."""
+    import os
+
+    from openpyxl import load_workbook
+
+    s = app.screen
+    dest = os.path.join(os.path.expanduser("~"), "Desktop",
+                        "TAG_MASTER_Export.xlsx")
+    expected = len(s._grid_rows)
+    s._export_tags()
+    assert os.path.exists(dest), f"export file missing: {dest}"
+    try:
+        wb = load_workbook(dest)
+        ws = wb["TAG LIST"]
+        hdr = [c.value for c in ws[1]]
+        assert hdr == ["No.", "Screen", "Tag Name", "Description", "Type",
+                       "Data Type", "HMI Register", "Bit", "DIV", "Unit",
+                       "RW", "YOUR PLC ADDRESS"], hdr
+        assert ws.max_row - 1 == expected, \
+            f"exported {ws.max_row - 1} rows for {expected} grid rows"
+        formulas = {str(dv.formula1) for dv in ws.data_validations.dataValidation}
+        assert any("D,M,X,Y,PC" in f for f in formulas), formulas
+        assert any("REAL/FLOAT32" in f for f in formulas), formulas
+        assert any("ro,rw,pulse" in f for f in formulas), formulas
+        # a spot row carries the grid's current cell values
+        cur = next(r for r in s._grid_rows.values()
+                   if r.get("tag") == "CAV1_ON2OFF_CURRENT")
+        found = None
+        for r in range(2, ws.max_row + 1):
+            if ws.cell(r, 3).value == "CAV1_ON2OFF_CURRENT":
+                found = (ws.cell(r, 6).value, ws.cell(r, 12).value)
+                break
+        assert found is not None, "CAV1_ON2OFF_CURRENT missing in export"
+        assert found[0] == cur["dtype"], f"dtype {found[0]} vs {cur['dtype']}"
+        assert str(found[1]) == str(cur["addr"]), \
+            f"addr {found[1]} vs {cur['addr']}"
+        wb.close()
+    finally:
+        if os.path.exists(dest):
+            os.remove(dest)
+
+
+step("export tags excel", export_tags_excel)
+
 step("back to menu", app._show_menu)
 
 
