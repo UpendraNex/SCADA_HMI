@@ -76,6 +76,7 @@ GLOBAL_TYPES = {
     "max_travel_set": ("SCALED INT", "EDITABLE"),
     "rst_batch_set": ("MEMORY BIT", "EDITABLE"),
     "res_test_current": ("SIGNED BIN16", "EDITABLE"),
+    "comment": ("UNSIGNED BIN16", "READ ONLY"),
 }
 FIELD_TYPES = {
     "status_reg": ("SIGNED BIN16", "READ ONLY"),
@@ -112,6 +113,8 @@ GLOBAL_REGS = [
     ("rst_batch_set", "Batch Reset Coil (Settings)", "M205 pulse"),
     ("res_test_current", "Resistance Test Current Sel",
      "contact switch: code 1-5 = 0.5/2/2.5/3.5/4.5 A"),
+    ("comment", "Comment No Reg",
+     "D0: PLC holds the comment No.; that DB comment shows on Testing"),
 ]
 
 # ---------------------------------------------------------------------------
@@ -128,6 +131,7 @@ GLOBAL_TAGS = {
     "process": "PROCESS_ON", "max_travel": "AUTO_MAX_TRAVEL",
     "max_travel_set": "MAX_TRAVEL_SET", "rst_batch_set": "RST_BATCH_SET",
     "res_test_current": "RES_TEST_CURRENT",
+    "comment": "COMMENT",
 }
 # module rows -> tag ({n} = cavity number 1-4)
 MODULE_TAGS = {
@@ -2577,6 +2581,8 @@ class SettingsScreen:
                 self.db.set_config(self.GLOBAL_MAP_KEY, json.dumps(payload))
             except Exception:
                 pass
+        # older saved maps predate the comment register - default D0
+        sub.setdefault("plc_map", {}).setdefault("comment", 0)
         self.current_model = None
         self.model_name_var.set("BRAKE MAP (all brake models)")
         self.definition = sub

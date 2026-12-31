@@ -225,10 +225,12 @@ BRAKE_GLOBAL_META = {
                               "dec": 1},
     "plcmap.rst_batch_set": {"type": "MEMORY BIT", "access": "EDITABLE"},
     "plcmap.res_test_current": {"type": "SIGNED BIN16", "access": "EDITABLE"},
+    "plcmap.comment": {"type": "UNSIGNED BIN16", "access": "READ ONLY"},
 }
 # global registers with an HMI default (added by heal to older recipes)
 BRAKE_PLC_MAP_DEFAULTS = {"max_travel": 60, "max_travel_set": 570,
-                          "rst_batch_set": 205, "res_test_current": None}
+                          "rst_batch_set": 205, "res_test_current": None,
+                          "comment": 0}
 # recipe-level bypass switches (HMI bits - addresses MAPPING REQUIRED):
 # air pressure D330.b10, printer + scanner have no known register yet
 BRAKE_BYPASS_KEYS = ("air_pressure", "printer", "scanner")
@@ -350,7 +352,8 @@ def build_brake_definition(model_code: str, model_name: str) -> Dict:
         "plc_map": {"prod": 602, "ok": 604, "ng": 608, "batch": 610,
                     "coupler": 414, "target": 402, "cycle": 107,
                     "max_travel": 60, "max_travel_set": 570,
-                    "rst_batch_set": 205, "res_test_current": None},
+                    "rst_batch_set": 205, "res_test_current": None,
+                    "comment": 0},
         "addr_meta": addr_meta,
     }
 
