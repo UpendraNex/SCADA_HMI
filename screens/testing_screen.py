@@ -83,6 +83,9 @@ PLC_DEFAULTS = {
     "illum_amp": 30, "illum_volt": 31, "illum_status": 32,
     "pcb_volt": 33, "pcb_status": 34,
 }
+# PLC register holding the COMMENT number (TAG_MASTER: COMMENT = D0);
+# the comment text saved in the database under that number is shown here
+COMMENT_REG = 0
 
 
 class TestingScreen:
@@ -125,6 +128,9 @@ class TestingScreen:
         self._last_test_lamp = None      # whole-test OK/NG lamp cache
         self._counter_labels = {}
         self._last_result = None
+        self._comments = []               # DB comment texts, index = No.
+        self._last_comment_num = None
+        self._last_comment_text = None
         self._running = False
 
         self._build_ui()
@@ -201,9 +207,22 @@ class TestingScreen:
                 mod_row, "PCB Voltage", "V", "", header_color)
             self._apply_panel_visibility()
 
+        # ---- PLC comment strip: register D0 (mapped) holds the comment
+        # No.; the text saved in the database under that number shows here
+        crow = 1 if self.brake else 2
+        cstrip = tk.Frame(left, bg=CARD)
+        cstrip.grid(row=crow, column=0, sticky="ew", padx=6, pady=(0, 2))
+        tk.Label(cstrip, text="Comment :", bg=CARD, fg=FG,
+                 font=("Segoe UI", 11, "bold")).pack(side="left", padx=(8, 8),
+                                                     pady=5)
+        self.comment_var = tk.StringVar(value="")
+        tk.Label(cstrip, textvariable=self.comment_var, bg=CARD, fg=YELLOW,
+                 font=("Segoe UI", 11, "bold"), anchor="w").pack(
+            side="left", fill="x", expand=True, padx=(0, 8), pady=5)
+
         # ---- scanner strip (bottom of the left area) ----
         strip = tk.Frame(left, bg=CARD)
-        strip.grid(row=2, column=0, sticky="ew", padx=6, pady=(0, 6))
+        strip.grid(row=crow + 1, column=0, sticky="ew", padx=6, pady=(0, 6))
         strip.grid_columnconfigure(0, weight=1)
 
         # Scan Data (keyboard-wedge scanner input)
@@ -976,7 +995,54 @@ class TestingScreen:
             # this screen is open (the IO page does the same)
             self.dm.start_io_polling()
             self._start_internet_check()
+            # ONLY now (operator opened Testing for this part) the whole
+            # recipe of the part goes into the PLC - limits, offsets and
+            # general values the switch is tested within
+            sent = self._load_recipe_to_plc()
+            if sent:
+                self._set_message(
+                    f"RECIPE {self.model_code} LOADED TO PLC ({sent} VALUES)")
+        self._comments = self.db.get_comments() if self.db else []
         self._refresh()
+
+    def _load_recipe_to_plc(self):
+        """Write every value of the selected part's recipe to the PLC
+        (shared limits, per-cavity offsets, GENERAL page).  Returns the
+        number of registers written (0 while offline)."""
+        if not self.dm.connected():
+            logger.info(f"PLC offline - recipe {self.model_code} not loaded")
+            return 0
+        from screens.settings_screen import brake_recipe_plc_writes
+
+        sent = 0
+        for addr, raw, label in brake_recipe_plc_writes(self.definition):
+            raw = max(-32768, min(32767, raw)) & 0xFFFF
+            if self.dm.write_reg(addr, raw):
+                sent += 1
+            else:
+                logger.warning(f"PLC write D{addr} ({label}) failed")
+        if sent:
+            logger.info(f"Recipe {self.model_code} loaded to PLC: "
+                        f"{sent} values")
+        return sent
+
+    def _update_comment(self):
+        """Show the comment whose number the PLC holds (D0, mapped):
+        comment No. N in the database -> its text on this screen."""
+        reg = (self.definition.get("plc_map") or {}).get("comment",
+                                                          COMMENT_REG)
+        num = self.dm.get_reg(reg) if (self.dm.online()
+                                       and isinstance(reg, int)) else None
+        if num != self._last_comment_num:
+            self._last_comment_num = num
+            self._comments = self.db.get_comments() if self.db else []
+        text = ""
+        if num is not None and 0 <= num < len(self._comments):
+            text = self._comments[num] or ""
+        shown = f"No. {num} - {text}" if text else ""
+        if shown != self._last_comment_text:
+            self._last_comment_text = shown
+            self.comment_var.set(shown)
 
     def on_hide(self):
         self._running = False
@@ -991,6 +1057,7 @@ class TestingScreen:
             self._update_states()
             self._update_counters()
             self._check_result()
+            self._update_comment()
         except Exception as e:
             logger.error(f"Refresh error: {e}")
         self.frame.after(200, self._refresh)

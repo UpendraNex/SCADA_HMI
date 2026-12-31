@@ -173,23 +173,37 @@ step("tab: GENERAL", check_tab_general)
 def check_tab_recipe():
     s = app.screen
     s._select_tab("recipe")
-    cw = getattr(s, "_counter_widgets", {})
-    # counters page of the VB reference: per-cavity coupler / OK / NG rows
-    for cid in ("prod", "batch", "coupler_1", "coupler_2", "coupler_3",
-                "coupler_4", "ok_1", "ng_1", "ok_2", "ng_2", "ok_3", "ng_3",
-                "ok_4", "ng_4", "target", "line_speed"):
-        assert f"{cid}_value" in cw, f"counter {cid} missing"
-    for cid in ("batch", "coupler_1", "coupler_4"):
-        assert f"{cid}_preset" in cw, f"counter {cid} preset missing"
+    # counters moved to the selection screen - the Recipe tab keeps only
+    # barcode/printer details + model info
+    assert not getattr(s, "_counter_widgets", None), \
+        "counters panel must leave the Settings Recipe tab"
+    assert "printer.qr_part" in s._field_vars, "printer field missing"
+    assert "info.model_name" in s._field_vars, "model info missing"
+    assert "info.barcode_type" in s._field_vars, "barcode type missing"
     # per-cavity counters resolve the module registers
     assert s._counter_plc_addr("coupler_1") == 620, "coupler 1 address"
     assert s._counter_plc_addr("coupler_4") == 628, "coupler 4 address"
     assert s._counter_plc_addr("target") == 402, "target address"
-    assert "printer.qr_part" in s._field_vars, "printer field missing"
-    assert "info.model_name" in s._field_vars, "model info missing"
+
+    # the standalone Counters screen (from Screen Selection) has the panel
+    app._navigate("counters", model)
+    root.update()
+    cs = app.screen
+    assert cs.mode == "counters", "counters mode screen expected"
+    assert app.dm.active_screen == "settings", "settings fetch nothing"
+    cw = getattr(cs, "_counter_widgets", {})
+    for cid in ("prod", "batch", "coupler_1", "coupler_2", "coupler_3",
+                "coupler_4", "ok_1", "ng_1", "ok_2", "ng_2", "ok_3", "ng_3",
+                "ok_4", "ng_4", "target", "line_speed"):
+        assert f"{cid}_value" in cw, f"counter {cid} missing on counters screen"
+    for cid in ("batch", "coupler_1", "coupler_4"):
+        assert f"{cid}_preset" in cw, f"counter {cid} preset missing"
+    # back to General Settings for the following steps
+    app._navigate("general", model)
+    root.update()
 
 
-step("tab: RECIPE & COUNTERS", check_tab_recipe)
+step("tab: RECIPE + counters screen", check_tab_recipe)
 
 
 def check_save_roundtrip():

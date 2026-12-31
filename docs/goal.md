@@ -96,6 +96,8 @@ PLC tag infrastructure (editable PLC map, tag Excel exchange) is central to the 
 | PM-09 | **IMPORT TAG MASTER** button on the PLC map: reads the editable `TAG_MASTER.xlsx` (`Tag Name` → `YOUR PLC ADDRESS`: 40001+D register, 8193+M coil, 10001+X point) and replaces the stored map (wiring variables filled/cleared; Input & Output rows skipped); the TAG LIST grid is rebuilt from the same workbook | [DONE] |
 | PM-10 | Resolve Result Reg (200) collision with Hazard/ON CHECK REG (200) | [OPEN] |
 | PM-11 | PLC map is the TAG LIST grid only (no wiring rows); every cell editable like Excel — Type/Data Type/RW dropdowns (workbook lists), text editors for all other columns incl. Tag Name, address dialog for YOUR PLC ADDRESS; edits stored as `grid_edits` with the common map; `tools/build_tag_master.py` merge-updates `TAG_MASTER.xlsx` when tags are added/removed in code | [DONE] |
+| PM-12 | Opening Testing for a chosen part loads its whole recipe into the PLC once (limits/offsets/GENERAL, `brake_recipe_plc_writes`); whole recipes save in the database; poll loop fetches only the open screen's blocks (Settings/menu fetch nothing); PLC comment number (D0) shows the DB comment text on Testing | [DONE] |
+| PM-13 | Counters moved out of Settings (RECIPE tab keeps barcode/printer details + model info only) to a standalone Counters screen opened from Screen Selection | [DONE] |
 
 ### 3.5 I/O & Comments
 

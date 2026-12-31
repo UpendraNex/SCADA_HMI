@@ -169,7 +169,7 @@ class AuthManager:
     # ---------------- Role access (admin editable) ----------------
     SCREEN_KEYS = ["testing", "manual", "report", "print",
                    "general", "change", "users", "plcmap", "io", "comments",
-                   "servo", "loadcell"]
+                   "servo", "loadcell", "counters"]
     SCREEN_LABELS = {
         "testing": "Testing Screen (Auto)",
         "manual": "Manual Screen",
@@ -183,15 +183,17 @@ class AuthManager:
         "comments": "Comments",
         "servo": "Servo Setting",
         "loadcell": "Load Cell Calibration",
+        "counters": "Counters",
     }
     ROLE_DEFAULTS = {
         "admin":    {"testing", "manual", "report", "print",
                      "general", "change", "users", "plcmap",
-                     "io", "comments", "servo", "loadcell"},
+                     "io", "comments", "servo", "loadcell", "counters"},
         "engineer": {"testing", "manual", "report", "print",
                      "general", "change", "plcmap", "io", "servo",
-                     "loadcell"},
-        "operator": {"testing", "manual", "report", "print", "io"},
+                     "loadcell", "counters"},
+        "operator": {"testing", "manual", "report", "print", "io",
+                     "counters"},
         "viewer":   {"testing", "report", "io"},
         # developer: PLC Address Mapping + Input & Output + Comments +
         # Servo / Load Cell calibration

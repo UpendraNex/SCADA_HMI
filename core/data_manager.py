@@ -22,6 +22,25 @@ COIL_BLOCK_SIZE = 64
 REG_BLOCKS = [(0, 100), (100, 120), (220, 120), (340, 120), (460, 120),
               (580, 60)]
 
+# Per-screen polling: (coil blocks, register blocks) fetched ONLY while
+# that screen is open - every other screen fetches nothing (Settings and
+# the selection menu included), so PLC load stays as low as the job needs.
+#   testing/manual_auto : the whole brake map (measurements, headers,
+#                         counters, limits/offsets ranges, comment no. D0)
+#   manual              : LVDT/test-current/force + servo D1000/D2000 rows
+#   servo               : servo D1000-1054 / D2000-2049 + their coils
+#   loadcell            : ONLINE/DISPLAY D170-179 + CHANGE D410-415
+#   io                  : no main blocks - the IO extra reads below only
+SCREEN_POLLS = {
+    "testing": ([(0, 64)], REG_BLOCKS),
+    "manual": ([(0, 64), (1000, 40)],
+               [(0, 20), (170, 20), (1000, 55), (2000, 25)]),
+    "servo": ([(0, 8), (1000, 40), (2000, 45)],
+              [(1000, 55), (2000, 50)]),
+    "loadcell": ([], [(170, 15), (410, 10)]),
+    "io": ([], []),
+}
+
 # Input/Output page blocks - polled ONLY while that page is open
 IO_X_BASE = 6000   # X0-X77 (octal) <- M6000-M6063
 IO_Y_BASE = 6100   # Y0-Y77 (octal) <- M6100-M6163
@@ -52,7 +71,11 @@ class HighSpeedDataManager:
         # Raw PLC image (refreshed every cycle)
         # When NOT connected: bits stay 0 (gray), registers stay 0 - NO simulation
         self.coils: List[bool] = [False] * COIL_BLOCK_SIZE
+        self.coils_by_addr: Dict[int, bool] = {}   # coils beyond M63 (servo/manual)
         self.regs: Dict[int, int] = {a: 0 for a in range(240)}  # addr -> value
+        # which screen is open ("testing"/"manual"/"servo"/"loadcell"/"io"/
+        # "settings"/"menu"/...) - decides what the poll loop fetches
+        self.active_screen: Optional[str] = None
 
         # Input/Output page image - polled ONLY while the IO page is open
         self.io_active = False
@@ -112,6 +135,13 @@ class HighSpeedDataManager:
     def register_data_callback(self, cb: Callable):
         self.data_callbacks.append(cb)
 
+    def set_active_screen(self, name: Optional[str]):
+        """Tell the poll loop which screen is open: only that screen's
+        coil/register blocks are fetched (Settings/menu fetch nothing)."""
+        if name != self.active_screen:
+            logger.debug(f"Active screen -> {name}")
+            self.active_screen = name
+
     def start(self):
         if self.running:
             return
@@ -168,18 +198,21 @@ class HighSpeedDataManager:
 
         self.plc_status[self.primary_id] = True
 
-        # 1) all memory bits
-        bits = client.read_coils(COIL_BLOCK_START, COIL_BLOCK_SIZE)
-        if bits and bits[0] is not None:
-            self.coils = bits[:COIL_BLOCK_SIZE]
-        else:
-            client.connected = False
-            self._mark_offline()
-            return
-
-        # 2) all data registers (block reads)
+        # 1+2) ONLY the open screen's blocks (settings/menu: no fetch at all)
+        coil_blocks, reg_blocks = SCREEN_POLLS.get(self.active_screen or "",
+                                                   ([], []))
         ok = True
-        for start, size in REG_BLOCKS:
+        for start, size in coil_blocks:
+            bits = client.read_coils(start, size)
+            if bits and bits[0] is not None:
+                for i, v in enumerate(bits[:size]):
+                    self.coils_by_addr[start + i] = bool(v)
+                if start == 0:
+                    self.coils = (list(bits[:COIL_BLOCK_SIZE])
+                                  + [False] * COIL_BLOCK_SIZE)[:COIL_BLOCK_SIZE]
+            else:
+                ok = False
+        for start, size in reg_blocks:
             regs = client.read_holding_registers(start, size)
             if regs and regs[0] is not None:
                 for i, v in enumerate(regs):
@@ -220,6 +253,7 @@ class HighSpeedDataManager:
         if self.primary_id is not None:
             self.plc_status[self.primary_id] = False
         self.coils = [False] * COIL_BLOCK_SIZE
+        self.coils_by_addr = {}
         for a in self.regs:
             self.regs[a] = 0
         self.x_bits = [False] * IO_BLOCK_SIZE
@@ -228,6 +262,8 @@ class HighSpeedDataManager:
 
     # ---------------- Accessors ----------------
     def get_bit(self, addr: int) -> Optional[bool]:
+        if addr in self.coils_by_addr:
+            return self.coils_by_addr[addr]
         if 0 <= addr < len(self.coils):
             return self.coils[addr]
         return None
@@ -249,8 +285,10 @@ class HighSpeedDataManager:
         if client is None or not client.connected:
             return False
         ok = client.write_coil(addr, value)
-        if ok and 0 <= addr < len(self.coils):
-            self.coils[addr] = value
+        if ok:
+            self.coils_by_addr[addr] = bool(value)
+            if 0 <= addr < len(self.coils):
+                self.coils[addr] = value
         return ok
 
     def write_reg(self, addr: int, value: int) -> bool:

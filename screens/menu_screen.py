@@ -22,6 +22,7 @@ BUTTONS = [
     ("comments", "Comments"),
     ("servo", "Servo Setting"),
     ("loadcell", "Load Cell"),
+    ("counters", "Counters"),
 ]
 
 ICON = {
@@ -38,6 +39,7 @@ ICON = {
     "comments": "📝",
     "servo": "🛠",
     "loadcell": "⚖",
+    "counters": "🔢",
 }
 
 
@@ -127,10 +129,10 @@ class MenuScreen:
         for c in range(3):
             grid.grid_columnconfigure(c, weight=1)
 
-        # Bottom row: manual + plc mapping + exit
+        # Bottom row: plc mapping + manual + counters + exit
         bottom = tk.Frame(panel, bg=PANEL)
         bottom.pack(fill="x", pady=(4, 0))
-        for key in ("plcmap", "manual", "exit"):
+        for key in ("plcmap", "manual", "counters", "exit"):
             self._make_btn(bottom, key, orange=(key == "manual")).pack(
                 side="left", fill="x", expand=True, padx=(0, 7), pady=7, ipady=12)
 

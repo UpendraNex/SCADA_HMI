@@ -204,11 +204,71 @@ BRAKE_GENERAL_REGS = {
     "batch_set": (402, 1, "pcs", "Batch Count Set"),
     "test_voltage": (None, 1, "V", "Test Voltage"),
 }
-# SETTINGS page tab bar: key -> button text
+# SETTINGS page tab bar: key -> button text (counters live on the
+# selection screen now, not in Settings)
 BRAKE_TABS = (("limits", "TEST LIMITS"),
               ("offsets", "OFFSET & BYPASS"),
               ("general", "GENERAL"),
-              ("recipe", "RECIPE & COUNTERS"))
+              ("recipe", "RECIPE"))
+# limits / offsets are stored in engineering units; DIV 10 on the HMI
+BRAKE_LIMIT_DIV = 10
+BRAKE_OFFSET_DIV = 10
+
+
+def brake_recipe_plc_writes(d):
+    """Whole brake recipe -> PLC writes: [(register, raw value, label)].
+
+    Shared limits (MIN/MAX per direction), per-cavity offsets, the GENERAL
+    page values and the resistance-test-current code - everything the
+    Testing screen pushes into the PLC when the operator opens it with a
+    part selected, and Settings Save pushes after saving the recipe.
+    Registers without a known address (MAPPING REQUIRED) are skipped."""
+    writes = []
+    lim = d.get("limits") or {}
+    for si, dk in enumerate(BRAKE_DIR_KEYS):
+        per = lim.get(dk) or {}
+        for p, (rmin, rmax) in BRAKE_LIMIT_REGS.get(dk, {}).items():
+            cell = per.get(p) or {}
+            for addr, bound in ((rmin, "min"), (rmax, "max")):
+                try:
+                    val = float(cell.get(bound, 0) or 0)
+                except (TypeError, ValueError):
+                    val = 0.0
+                writes.append((addr, int(round(val * BRAKE_LIMIT_DIV)),
+                               f"{BRAKE_DIRECTIONS[si]} {p} {bound}"))
+    offs = d.get("offsets") or {}
+    for mi in range(4):
+        per_cav = offs.get(str(mi)) or {}
+        for dk in BRAKE_DIR_KEYS:
+            per = per_cav.get(dk) or {}
+            for p, addr in ((BRAKE_OFFSET_REGS.get(mi) or {})
+                            .get(dk) or {}).items():
+                try:
+                    val = float(per.get(p, 0) or 0)
+                except (TypeError, ValueError):
+                    val = 0.0
+                writes.append((addr, int(round(val * BRAKE_OFFSET_DIV)),
+                               f"CAV{mi + 1} {dk} {p} offset"))
+    g = d.get("global") or {}
+    for key, (addr, div, _unit, label) in BRAKE_GENERAL_REGS.items():
+        if not isinstance(addr, int):
+            continue
+        try:
+            val = float(g.get(key, 0) or 0)
+        except (TypeError, ValueError):
+            val = 0.0
+        writes.append((addr, int(round(val * div)), label))
+    # contact switch resistance test current: 1-5 code of the option
+    # (map 'Resistance Test Current Sel' to write it)
+    addr = (d.get("plc_map") or {}).get("res_test_current")
+    if isinstance(addr, int):
+        try:
+            cur = float(d.get("res_test_current", RES_TEST_CURRENT_DEFAULT))
+        except (TypeError, ValueError):
+            cur = RES_TEST_CURRENT_DEFAULT
+        writes.append((addr, RES_TEST_CURRENT_CODES.get(cur, 0),
+                       "resistance test current"))
+    return writes
 
 # brake recipe: label of every state address row on the PLC map screen
 BRAKE_STATE_LABELS = {
@@ -251,6 +311,7 @@ class SettingsScreen:
         head.pack(fill="x")
         head.pack_propagate(False)
         title = ("PLC Address Mapping" if self.mode == "plcmap"
+                 else "COUNTERS" if self.mode == "counters"
                  else "SETTING")
         # logo placeholder (left)
         logo = tk.Label(head, text="UNO MINDA", bg="#F2F5FA", fg="#C0392B",
@@ -343,7 +404,7 @@ class SettingsScreen:
         btns.pack(fill="x", padx=8, pady=(0, 8))
         btn_defs = [("Reset", self._reset, CARD),
                     ("Save", self._save, GREEN)]
-        if self.mode != "plcmap":
+        if self.mode not in ("plcmap", "counters"):
             btn_defs.append(("Delete Row", self._delete_model, RED))
         for label, cmd, color in btn_defs:
             tk.Button(btns, text=label, width=12, bg=color, fg=FG,
@@ -353,6 +414,8 @@ class SettingsScreen:
 
         if self.mode == "plcmap":
             self._build_plcmap_content()
+        elif self.mode == "counters":
+            self._build_counters_content()
         else:
             self._build_params_content()
 
@@ -833,13 +896,12 @@ class SettingsScreen:
                  bg=PANEL, fg=GRAY, font=("Consolas", 8)).pack(
             side="left", padx=4)
 
-    # ---------------- tab 4: RECIPE & COUNTERS ----------------
+    # ---------------- tab 4: RECIPE ----------------
     def _tab_recipe(self):
+        # barcode/printer details + model info ONLY - the counters moved
+        # to the selection screen (mode="counters", opened from the menu)
         d = self.definition
         pr = d.get("printer") or {}
-
-        # PC-side counters: presets / set / reset
-        self._build_counters_panel(self.tab_host)
 
         two = tk.Frame(self.tab_host, bg=BG)
         two.pack(fill="x", pady=(6, 0))
@@ -927,7 +989,24 @@ class SettingsScreen:
         for key, label, value in flatten_definition(self.definition):
             self.recipe_table.insert("", "end", values=(label, value))
 
-    # ------------------------------------------------ counters panel (params)
+    # ------------------------------------------------ counters (selection screen)
+    def _build_counters_content(self):
+        """Standalone Counters screen (mode="counters", opened from the
+        Screen Selection menu): the counters panel only - presets belong
+        to the part/recipe chosen in the right panel."""
+        tk.Label(self.content,
+                 text="Counters of the selected part - SAVE stores a preset "
+                      "in the database, SET / RESET write the PLC",
+                 bg=BG, fg=GRAY, font=("Segoe UI", 9)).pack(
+            fill="x", padx=8, pady=(8, 0))
+        self._build_counters_panel(self.content)
+
+    def _render_counters(self):
+        for w in self.content.winfo_children():
+            w.destroy()
+        self._build_counters_content()
+
+    # ------------------------------------------------ counters panel
     # counter rows of the Counters page: cid, label, preset?, set?, reset?
     # (coupler_n = CAVn_COUNT register, ok_n / ng_n = cavity OK/NG registers)
     COUNTER_SPECS = [
@@ -2456,6 +2535,8 @@ class SettingsScreen:
                                  bg=GREEN if on else RED, fg=BG)
         if self.mode == "plcmap":
             self._render_plcmap()
+        elif self.mode == "counters":
+            self._render_counters()
         else:
             self._render_modules()
         self._refresh_counters()   # counters panel (params mode) follows the model
@@ -2509,6 +2590,8 @@ class SettingsScreen:
             self.definition = self.dm.model_mgr.get_or_create(self.current_model)
             if self.mode == "plcmap":
                 self._render_plcmap()
+            elif self.mode == "counters":
+                self._render_counters()
             else:
                 self._render_modules()
             self._refresh_counters()
@@ -2688,53 +2771,8 @@ class SettingsScreen:
         bypass bits, D410 SET) are skipped: they are stored with the recipe."""
         if not self.dm.connected():
             return 0
-        writes = []   # (address, raw value, label)
-        lim = d.get("limits") or {}
-        for si, dk in enumerate(BRAKE_DIR_KEYS):
-            per = lim.get(dk) or {}
-            for p, (rmin, rmax) in BRAKE_LIMIT_REGS.get(dk, {}).items():
-                cell = per.get(p) or {}
-                for addr, bound in ((rmin, "min"), (rmax, "max")):
-                    try:
-                        val = float(cell.get(bound, 0) or 0)
-                    except (TypeError, ValueError):
-                        val = 0.0
-                    writes.append((addr, int(round(val * BRAKE_LIMIT_DIV)),
-                                   f"{BRAKE_DIRECTIONS[si]} {p} {bound}"))
-        offs = d.get("offsets") or {}
-        for mi in range(4):
-            per_cav = offs.get(str(mi)) or {}
-            for dk in BRAKE_DIR_KEYS:
-                per = per_cav.get(dk) or {}
-                for p, addr in ((BRAKE_OFFSET_REGS.get(mi) or {})
-                                .get(dk) or {}).items():
-                    try:
-                        val = float(per.get(p, 0) or 0)
-                    except (TypeError, ValueError):
-                        val = 0.0
-                    writes.append((addr, int(round(val * BRAKE_OFFSET_DIV)),
-                                   f"CAV{mi + 1} {dk} {p} offset"))
-        g = d.get("global") or {}
-        for key, (addr, div, _unit, label) in BRAKE_GENERAL_REGS.items():
-            if not isinstance(addr, int):
-                continue
-            try:
-                val = float(g.get(key, 0) or 0)
-            except (TypeError, ValueError):
-                val = 0.0
-            writes.append((addr, int(round(val * div)), label))
-        # contact switch resistance test current: 1-5 code of the option
-        # (map 'Resistance Test Current Sel' to write it)
-        addr = (d.get("plc_map") or {}).get("res_test_current")
-        if isinstance(addr, int):
-            try:
-                cur = float(d.get("res_test_current", RES_TEST_CURRENT_DEFAULT))
-            except (TypeError, ValueError):
-                cur = RES_TEST_CURRENT_DEFAULT
-            writes.append((addr, RES_TEST_CURRENT_CODES.get(cur, 0),
-                           "resistance test current"))
         sent = 0
-        for addr, raw, label in writes:
+        for addr, raw, label in brake_recipe_plc_writes(d):
             # clamp to a signed 16-bit register, send as unsigned
             raw = max(-32768, min(32767, raw)) & 0xFFFF
             if self.dm.write_reg(addr, raw):

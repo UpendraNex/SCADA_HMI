@@ -201,6 +201,15 @@ Read-only live mimic; **no editable fields and no scrolling** — everything fit
 When a test result is written by the PLC (Result reg `1=OK / 2=NG`), a test record is saved to
 `tests` with per-state `amp / volt / resistance` measurements.
 
+**Recipe load + per-screen polling:** when the operator opens this screen for a chosen part,
+the whole recipe of that part is written to the PLC once (shared limits, per-cavity offsets,
+GENERAL values — the ranges the switch is tested within; `brake_recipe_plc_writes`).
+While any screen is open, the poll loop fetches ONLY that screen's blocks (`SCREEN_POLLS` in
+`core/data_manager.py`: Testing = full brake map, Manual/Servo/Load Cell = their own
+registers, I/O = X/Y only); Settings and the selection menu fetch nothing.
+**Comment strip:** PLC register `D0` (mapped `comment`) holds a comment number — the text
+saved in the database under that number (Comments screen) is shown above the scanner strip.
+
 ### 5.4 General Settings
 
 "SETTING" screen for the selected recipe. Right-side **Recipe Name** (read-only) and
@@ -219,8 +228,11 @@ When a test result is written by the PLC (Result reg `1=OK / 2=NG`), a test reco
 - **Printer Detail:** QR Cust. Part No, Out Cust Part No, Index Rev. No, Supplier Code,
   Bal Part No.
 - **Model Info:** Model Desc, Model No, Barcode Type; and a **Bypasses (click to toggle)** list.
-- **Counters panel:** preset / value / reset for `prod`, `batch`, `coupler`, `ok`, `ng`,
-  `target`, `line_speed`. `SET`/`RESET` write the PLC register when connected.
+- **Counters** live on the **selection screen** now (Counters button, standalone screen for
+  the chosen part): preset / value / SET / RESET for `prod`, `batch`, per-cavity
+  `coupler`/`ok`/`ng`, `target`, `line_speed`. Presets save to the database per recipe;
+  `SET`/`RESET` write the PLC register when connected. The Settings **RECIPE** tab keeps
+  only Printer Detail (barcode details) and Model Info.
 
 Excel Export writes one workbook with an `Index` sheet plus one sheet per recipe
 (`Key | Entry Name | Value`). Import merges values into the current definition so the PLC map
