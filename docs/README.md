@@ -210,6 +210,12 @@ registers, I/O = X/Y only); Settings and the selection menu fetch nothing.
 **Comment strip:** PLC register `D0` (mapped `comment`) holds a comment number — the text
 saved in the database under that number (Comments screen) is shown above the scanner strip.
 
+**Screen-number register:** the mapped `SCRRENS` register (default D10) always holds the
+number of the screen now open — menu 1, Testing 2, Manual 3, Settings 4, PLC map 5,
+Counters 6, Servo 7, Load Cell 8, I/O 9, Comments 10, Report 11, other 12, app closed 0 —
+written once per navigation (retried until the PLC accepts it), so the PLC can tell which
+screen is open or closed.
+
 ### 5.4 General Settings
 
 "SETTING" screen for the selected recipe. Right-side **Recipe Name** (read-only) and

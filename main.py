@@ -45,6 +45,26 @@ def load_config():
         return {}
 
 
+# Number of each screen, written into the mapped screen-number register
+# (SCRRENS tag, default D10) whenever that screen is opened, so the PLC
+# always knows which screen is on - 0 = no screen (login/logged out)
+SCREEN_NUMBERS = {
+    None: 0,
+    "menu": 1,        # Screen Selection
+    "testing": 2,     # Testing Screen (Auto)
+    "manual": 3,      # Manual Screen
+    "settings": 4,    # General Settings
+    "plcmap": 5,      # PLC Address Mapping
+    "counters": 6,    # Counters
+    "servo": 7,       # Servo Setting
+    "loadcell": 8,    # Load Cell Calibration
+    "io": 9,          # Input & Output
+    "comments": 10,   # Comments
+    "report": 11,     # Production Report
+    "other": 12,      # Users / Print BarCodeLabel / Change Settings
+}
+
+
 class SCADASystem:
     def __init__(self):
         self.root = tk.Tk()
@@ -104,8 +124,24 @@ class SCADASystem:
         for w in self.container.winfo_children():
             w.destroy()
 
+    def _announce_screen(self, name, model_code=None):
+        """Open-screen bookkeeping: tell the poll loop which screen is
+        open (per-screen fetching) and queue its number for the mapped
+        screen-number register (SCRRENS tag, default D10)."""
+        addr = 10
+        d = None
+        if model_code:
+            d = self.dm.model_mgr.get_or_create(model_code)
+        if d is None:
+            d = self.dm.current_def
+        if d:
+            a = (d.get("plc_map") or {}).get("screen_no")
+            if isinstance(a, int):
+                addr = a
+        self.dm.set_active_screen(name, SCREEN_NUMBERS.get(name, 0), addr)
+
     def _show_login(self):
-        self.dm.set_active_screen(None)
+        self._announce_screen(None)
         self._clear()
         self.container.pack_forget()
         self.root.deiconify()
@@ -134,7 +170,7 @@ class SCADASystem:
         self._show_menu()
 
     def _show_menu(self):
-        self.dm.set_active_screen("menu")
+        self._announce_screen("menu", self.dm.current_model_code)
         self._clear()
         codes = [m["model_code"] for m in self.auth.get_all_models()]
         self.menu = MenuScreen(self.container, self.auth, self.dm, codes,
@@ -174,7 +210,7 @@ class SCADASystem:
         return back_fn
 
     def _show_testing(self, model_code, manual):
-        self.dm.set_active_screen("manual" if manual else "testing")
+        self._announce_screen("manual" if manual else "testing", model_code)
         self._clear()
         cls = ManualScreen if manual else TestingScreen
         self.screen = cls(self.container, self.auth, self.dm, self.db,
@@ -183,7 +219,7 @@ class SCADASystem:
         self.screen.on_show()
 
     def _show_report(self, model_code, report_type):
-        self.dm.set_active_screen("report")
+        self._announce_screen("report", model_code)
         self._clear()
         codes = [m["model_code"] for m in self.auth.get_all_models()]
         self.screen = ReportsScreen(self.container, self.auth, self.dm, self.db,
@@ -195,7 +231,9 @@ class SCADASystem:
     def _show_settings(self, mode, model_code=None):
         # Settings screens fetch nothing from the PLC - values come from
         # the recipe in the database and are written only on Save.
-        self.dm.set_active_screen("settings")
+        name = {"params": "settings", "plcmap": "plcmap",
+                "counters": "counters"}.get(mode, "settings")
+        self._announce_screen(name, model_code)
         self._clear()
         codes = [m["model_code"] for m in self.auth.get_all_models()]
         self.screen = SettingsScreen(self.container, self.auth, self.dm, self.db,
@@ -205,7 +243,9 @@ class SCADASystem:
         self.screen.on_show()
 
     def _show_legacy(self, cls):
-        self.dm.set_active_screen("io" if cls is IOScreen else "other")
+        name = "io" if cls is IOScreen else \
+            "comments" if cls is CommentsScreen else "other"
+        self._announce_screen(name, self.dm.current_model_code)
         self._clear()
         self.screen = cls(self.container, self.dm, None, self.db, self.auth,
                           on_back=self._show_menu)
@@ -214,7 +254,7 @@ class SCADASystem:
             self.screen.on_show()
 
     def _show_servo(self, model_code):
-        self.dm.set_active_screen("servo")
+        self._announce_screen("servo", model_code)
         self._clear()
         codes = [m["model_code"] for m in self.auth.get_all_models()]
         self.screen = ServoScreen(self.container, self.auth, self.dm, self.db,
@@ -224,7 +264,7 @@ class SCADASystem:
         self.screen.on_show()
 
     def _show_loadcell(self, model_code):
-        self.dm.set_active_screen("loadcell")
+        self._announce_screen("loadcell", model_code)
         self._clear()
         codes = [m["model_code"] for m in self.auth.get_all_models()]
         self.screen = LoadCellScreen(self.container, self.auth, self.dm,
@@ -245,6 +285,13 @@ class SCADASystem:
 
     def _close(self):
         logger.info("Shutting down")
+        # tell the PLC no screen is open any more (number 0), best effort
+        try:
+            self._announce_screen(None, self.dm.current_model_code)
+            if self.dm.connected() and self.dm._screen_no_pending:
+                self.dm.write_reg(self.dm._screen_no_pending[0], 0)
+        except Exception:
+            pass
         self.dm.stop()
         self.root.destroy()
 

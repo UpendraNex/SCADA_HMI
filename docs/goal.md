@@ -98,6 +98,7 @@ PLC tag infrastructure (editable PLC map, tag Excel exchange) is central to the 
 | PM-11 | PLC map is the TAG LIST grid only (no wiring rows); every cell editable like Excel — Type/Data Type/RW dropdowns (workbook lists), text editors for all other columns incl. Tag Name, address dialog for YOUR PLC ADDRESS; edits stored as `grid_edits` with the common map; `tools/build_tag_master.py` merge-updates `TAG_MASTER.xlsx` when tags are added/removed in code | [DONE] |
 | PM-12 | Opening Testing for a chosen part loads its whole recipe into the PLC once (limits/offsets/GENERAL, `brake_recipe_plc_writes`); whole recipes save in the database; poll loop fetches only the open screen's blocks (Settings/menu fetch nothing); PLC comment number (D0) shows the DB comment text on Testing | [DONE] |
 | PM-13 | Counters moved out of Settings (RECIPE tab keeps barcode/printer details + model info only) to a standalone Counters screen opened from Screen Selection | [DONE] |
+| PM-14 | Screen-number register (SCRRENS tag, mapped D10): opening any screen writes its number (menu 1, Testing 2, Manual 3, Settings 4, PLC map 5, Counters 6, Servo 7, Load Cell 8, I/O 9, Comments 10, Report 11, other 12, app close 0) so the PLC knows which screen is open/closed | [DONE] |
 
 ### 3.5 I/O & Comments
 

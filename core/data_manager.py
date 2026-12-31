@@ -76,6 +76,8 @@ class HighSpeedDataManager:
         # which screen is open ("testing"/"manual"/"servo"/"loadcell"/"io"/
         # "settings"/"menu"/...) - decides what the poll loop fetches
         self.active_screen: Optional[str] = None
+        # (register, screen number) to announce to the PLC once connected
+        self._screen_no_pending: Optional[tuple] = None
 
         # Input/Output page image - polled ONLY while the IO page is open
         self.io_active = False
@@ -135,12 +137,17 @@ class HighSpeedDataManager:
     def register_data_callback(self, cb: Callable):
         self.data_callbacks.append(cb)
 
-    def set_active_screen(self, name: Optional[str]):
+    def set_active_screen(self, name: Optional[str], screen_no=None,
+                          screen_no_addr: int = 10):
         """Tell the poll loop which screen is open: only that screen's
-        coil/register blocks are fetched (Settings/menu fetch nothing)."""
+        coil/register blocks are fetched (Settings/menu fetch nothing).
+        Also queue the screen number for the mapped screen-number
+        register (SCRRENS tag) - written once, as soon as connected."""
         if name != self.active_screen:
             logger.debug(f"Active screen -> {name}")
             self.active_screen = name
+        if screen_no is not None:
+            self._screen_no_pending = (int(screen_no_addr), int(screen_no))
 
     def start(self):
         if self.running:
@@ -226,6 +233,17 @@ class HighSpeedDataManager:
             client.connected = False
             self._mark_offline()
             return
+
+        # announce the open screen's number (once per navigation; retried
+        # every cycle until the PLC accepts it)
+        if self._screen_no_pending is not None:
+            addr, num = self._screen_no_pending
+            try:
+                if client.write_register(addr, num):
+                    self._screen_no_pending = None
+                    logger.debug(f"Screen number {num} -> D{addr}")
+            except Exception as e:
+                logger.debug(f"Screen number write failed: {e}")
 
         # 3) Input/Output page blocks - ONLY while that page is open
         if self.io_active:

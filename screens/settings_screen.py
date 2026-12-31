@@ -77,6 +77,7 @@ GLOBAL_TYPES = {
     "rst_batch_set": ("MEMORY BIT", "EDITABLE"),
     "res_test_current": ("SIGNED BIN16", "EDITABLE"),
     "comment": ("UNSIGNED BIN16", "READ ONLY"),
+    "screen_no": ("UNSIGNED BIN16", "EDITABLE"),
 }
 FIELD_TYPES = {
     "status_reg": ("SIGNED BIN16", "READ ONLY"),
@@ -115,6 +116,8 @@ GLOBAL_REGS = [
      "contact switch: code 1-5 = 0.5/2/2.5/3.5/4.5 A"),
     ("comment", "Comment No Reg",
      "D0: PLC holds the comment No.; that DB comment shows on Testing"),
+    ("screen_no", "Screen No Reg",
+     "D10: number of the screen now open (written by the app)"),
 ]
 
 # ---------------------------------------------------------------------------
@@ -132,6 +135,7 @@ GLOBAL_TAGS = {
     "max_travel_set": "MAX_TRAVEL_SET", "rst_batch_set": "RST_BATCH_SET",
     "res_test_current": "RES_TEST_CURRENT",
     "comment": "COMMENT",
+    "screen_no": "SCRRENS",   # tag name as spelled in TAG_MASTER.xlsx
 }
 # module rows -> tag ({n} = cavity number 1-4)
 MODULE_TAGS = {
@@ -2581,8 +2585,9 @@ class SettingsScreen:
                 self.db.set_config(self.GLOBAL_MAP_KEY, json.dumps(payload))
             except Exception:
                 pass
-        # older saved maps predate the comment register - default D0
+        # older saved maps predate comment/screen registers - defaults D0/D10
         sub.setdefault("plc_map", {}).setdefault("comment", 0)
+        sub["plc_map"].setdefault("screen_no", 10)
         self.current_model = None
         self.model_name_var.set("BRAKE MAP (all brake models)")
         self.definition = sub

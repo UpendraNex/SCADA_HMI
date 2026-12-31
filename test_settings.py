@@ -190,7 +190,9 @@ def check_tab_recipe():
     root.update()
     cs = app.screen
     assert cs.mode == "counters", "counters mode screen expected"
-    assert app.dm.active_screen == "settings", "settings fetch nothing"
+    assert app.dm.active_screen == "counters", "counters screen active"
+    assert app.dm._screen_no_pending == (10, 6), \
+        "counters must announce screen number 6 to D10"
     cw = getattr(cs, "_counter_widgets", {})
     for cid in ("prod", "batch", "coupler_1", "coupler_2", "coupler_3",
                 "coupler_4", "ok_1", "ng_1", "ok_2", "ng_2", "ok_3", "ng_3",
